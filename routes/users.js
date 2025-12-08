@@ -51,7 +51,7 @@ router.post('/signup', (req, res) => {
   situation: req.body.situation,
   children: req.body.children,
   token: token,
-      });,S
+      });
       newUser.save().then(() => {
         res.json({ result: true, token });
       });
@@ -70,8 +70,9 @@ router.post('/signin', (req, res) => {
   }
 
   User.findOne({ email: req.body.email }).then(data => {
+    console.log(req.body)
     if (data && bcrypt.compareSync(req.body.password, data.password)) {
-      res.json({ result: true, token: data.token });
+      res.json({ result: true, email: data.email, children: data.children });
     } else {
       res.json({ result: false, error: 'User not found or wrong password' });
     }
