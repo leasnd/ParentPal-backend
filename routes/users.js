@@ -30,7 +30,6 @@ router.get('/', (req, res) => {
 // )});
 // });
 
-
 router.post('/signup', (req, res) => {
   //Un checkBody pour s'assurer que le user a remplie tous les champs
   if (!checkBody(req.body, ['email', 'password'])) {
@@ -52,8 +51,7 @@ router.post('/signup', (req, res) => {
   situation: req.body.situation,
   children: req.body.children,
   token: token,
-      });
-
+      });,S
       newUser.save().then(() => {
         res.json({ result: true, token });
       });
