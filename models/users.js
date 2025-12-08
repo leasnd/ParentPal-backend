@@ -6,7 +6,8 @@ const userSchema = mongoose.Schema({
   email: String,
   password: String,
   situation: String,
-  // children: Boolean,
+  children: Boolean,
+  token: String,
 
 });
 
