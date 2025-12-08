@@ -51,7 +51,7 @@ router.post('/signup', (req, res) => {
   situation: req.body.situation,
   children: req.body.children,
   token: token,
-      });,S
+      });
       newUser.save().then(() => {
         res.json({ result: true, token });
       });
