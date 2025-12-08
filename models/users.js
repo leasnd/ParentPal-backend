@@ -7,6 +7,7 @@ const userSchema = mongoose.Schema({
   password: String,
   situation: String,
   children: Boolean,
+  token: String,
 
 });
 
