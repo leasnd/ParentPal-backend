@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const chatSchema = mongoose.Schema({
+const topicsSchema = mongoose.Schema({
         title:String,
         description:String,
         articles:[{
@@ -12,6 +12,6 @@ const chatSchema = mongoose.Schema({
 
 })
 
-const Chat= mongoose.model('chats', chatSchema);
+const Topic= mongoose.model('topics', topicsSchema);
 
-module.exports = Chat;
+module.exports = Topic;

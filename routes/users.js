@@ -13,7 +13,7 @@ router.get('/', (req, res) => {
 });
 
 //Route POST créée pour tester la connexion avec la BDD
-//La route est fonctionnelle donc on peut la gazrder si ça vous va
+//La route est fonctionnelle donc on peut la garder si ça vous va
 
 // router.post('/', (req, res) => {
 // //   const newUser = new User({
