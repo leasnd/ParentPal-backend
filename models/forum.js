@@ -8,6 +8,7 @@ const forumSchema = mongoose.Schema({
   content: String,
   created_at: { type: Date, default: Date.now },
   likes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'users' }],
+  
 
   comments: [{//tableau des commentaires. sinon c'etait trop chaotique
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'users' },

@@ -51,14 +51,19 @@ router.get('/user/:userId', (req, res) => {
 });
 
 // Récupérer un post via son ID
-router.get('/:postId', (req, res) => {
-  Forum.findById(req.params.postId)
-    .populate('userId', 'email children name')
-    .then(post => {
-      if (!post) return res.json({ result: false, error: 'Post not found' });
-      res.json({ result: true, post });
-    })
-    .catch(err => res.json({ result: false, error: err.message }));
+router.get('/:postId', async (req, res) => {
+  try {
+    const post = await Forum.findById(req.params.postId)
+      .populate('userId', 'email children name');
+
+    if (!post) {
+      return res.json({ result: false, error: 'Post not found' });
+    }
+
+    res.json({ result: true, post });
+  } catch (err) {
+    res.json({ result: false, error: err.message });
+  }
 });
 
 // Modifier un post
@@ -147,59 +152,33 @@ router.delete('/:postId/comments/:commentId', async (req, res) => {
 });
 
 
-//ajout ou suppression coeur par le user
+// like les posts
 router.post('/:postId/like', async (req, res) => {
   const { token } = req.body;
-  const user = await User.findOne({ token });
 
+  const user = await User.findOne({ token });
   if (!user) {
     return res.json({ result: false, error: 'Invalid token' });
   }
-
   const post = await Forum.findById(req.params.postId);
   if (!post) {
     return res.json({ result: false, error: 'Post not found' });
   }
+  if (!Array.isArray(post.likes)) post.likes = [];
 
   const alreadyLiked = post.likes.some(id => id.toString() === user._id.toString());
-
 
   if (alreadyLiked) {
     post.likes = post.likes.filter(id => id.toString() !== user._id.toString());
   } else {
     post.likes.push(user._id);
   }
-
   await post.save();
-  res.json({ result: true, likes: post.likes.length, liked: !alreadyLiked });
+
+  res.json({
+    result: true,
+    likes: post.likes.length,
+    liked: !alreadyLiked,
+  });
 });
-
-
-//ajout ou suppression coeur par le user
-router.post('/:postId/like', async (req, res) => {
-  const { token } = req.body;
-  const user = await User.findOne({ token });
-
-  if (!user) {
-    return res.json({ result: false, error: 'Invalid token' });
-  }
-
-  const post = await Forum.findById(req.params.postId);
-  if (!post) {
-    return res.json({ result: false, error: 'Post not found' });
-  }
-
-  const alreadyLiked = post.likes.some(id => id.toString() === user._id.toString());
-
-
-  if (alreadyLiked) {
-    post.likes = post.likes.filter(id => id.toString() !== user._id.toString());
-  } else {
-    post.likes.push(user._id);
-  }
-
-  await post.save();
-  res.json({ result: true, likes: post.likes.length, liked: !alreadyLiked });
-});
-
 module.exports = router;
