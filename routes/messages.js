@@ -13,7 +13,11 @@ router.post('/', (req, res) => {
      forum_id: req.body.forum_id,
      user_id: req.body.user_id,
      content: req.body.content,
-     isAI: req.body.isAI ?? false,
+     //Cette ligne nous permet "d'automatiser" l'info:
+     //est-ce que le message vient du Chat IA ou pas 
+     //si le req.body.isAI existe on est ok
+     //si le req.body.isAI n’existe pas (ron reçoit null ou undefined), ça se met automatiquement en "false"
+     isAI: req.body.isAI ?? false, 
      created_at: new Date(),
    });
 
@@ -21,7 +25,6 @@ router.post('/', (req, res) => {
     res.json({ result: true, message: saved });
   });
 });
-
 
 // GET pour récupérer tous les messages d’un chat
 router.get('/:forumId', (req, res) => {
@@ -36,7 +39,9 @@ router.put('/:messageId', (req, res) => {
   if (!req.body.content) {
     return res.json({ result: false, error: 'Content is required' });
   }
+  //Avec le findByIdAndUpdate, je cherche le messageId et je modifie le content
   Message.findByIdAndUpdate(req.params.messageId, { content: req.body.content },
+  //{new: true} permet que notrte front affiche le message modifié
     { new: true })
     .then(updated => {
     if (!updated) {
