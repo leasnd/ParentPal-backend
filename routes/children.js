@@ -4,8 +4,8 @@ const Children = require('../models/children');
 const { checkBody } = require('../modules/checkBody');
 
 //liste des enfants du user 
-router.get('/user/:userId', (req, res) => {
-    Children.find({ user_id: req.params.userId })
+router.get('/user/:user_id', (req, res) => {
+    Children.find({ user_id: req.params.user_id })
    .then(data => res.json({ result: true, children: data }))
     .catch(err => {
       console.error(err);
@@ -84,15 +84,25 @@ router.put('/:childId', (req, res) => {
 
 
 //Supprimer un profil enfant
+// Exemple pour le DELETE
 router.delete('/:childId', (req, res) => {
-  Children.findOne(req.params.childId)
-  .then(deletedChild => {
+  if (!checkBody(req.body, ['user_id'])) {
+    return res.json({ result: false, error: 'Missing user_id' });
+  }
+
+  Children.findOneAndDelete({ _id: req.params.childId, user_id: req.body.user_id })
+    .then(deletedChild => {
       if (!deletedChild) {
-        return res.json({ result: false, error: 'Child not found' });
+        return res.json({ result: false, error: 'Not allowed or child not found' });
       }
       res.json({ result: true, child: deletedChild });
     })
+    .catch(err => {
+      console.error(err);
+      res.status(500).json({ result: false, error: 'Database error' });
     });
+});
+
 
 
     //Route pour ajouter une photo

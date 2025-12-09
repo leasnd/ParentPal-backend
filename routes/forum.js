@@ -7,7 +7,7 @@ const { checkBody } = require('../modules/checkBody');
 //(optionnel) Si possible en ordre décroissant. Je regarde comment faire
 router.get('/', (req, res) => {
 	Forum.find()
-    .then(data => {
+    .then(posts => {
 	 res.json({ result: true, posts });
 	})
     .catch(err => {
@@ -18,13 +18,13 @@ router.get('/', (req, res) => {
 //créer un nouveau post
 router.post('/', (req, res) => {
   //Un checkBody pour s'assurer que le user a rempli tous les champs
-  if (!checkBody(req.body, ['userId', 'title', 'content'])) {
+  if (!checkBody(req.body, ['user_id', 'title', 'content'])) {
     res.json({ result: false, error: 'Missing or empty fields' });
     return;
   }
 
   const newPost = new Forum({
-  userId: req.body.userId,
+  user_id: req.body.user_id,
   title: req.body.title,
   content: req.body.content,
       });
@@ -41,10 +41,10 @@ router.post('/', (req, res) => {
 
 //récupérer tous les posts d'un user
 //(optionnel) Si possible en ordre décroissant. Je regarde comment faire
-router.get('/user/:userId', (req, res) => {
-	Forum.find({user_id: req.params.userId})
-  .then(post => {
-    res.json({ result: true, post });
+router.get('/user/:user_id', (req, res) => {
+	Forum.find({user_id: req.params.user_id})
+  .then(posts => {
+    res.json({ result: true, posts });
   })
   .catch(err => res.json({ result: false, error: err }));
 });
@@ -68,15 +68,15 @@ router.get('/:postId', (req, res) => {
 //modifier un post
 //Il faut que seul le user puisse faire les modif
 router.put('/:postId', (req, res) => {
-  if (!checkBody(req.body, ['userId'])) {
-    return res.json({ result: false, error: 'Missing or wro,ng userId' });
+  if (!checkBody(req.body, ['user_id'])) {
+    return res.json({ result: false, error: 'Missing or wrong user_id' });
   }
 
   const updateFields = {};
   if (req.body.title) updateFields.title = req.body.title;
   if (req.body.content) updateFields.content = req.body.content;
 
-  Forum.updateOne({ _id: req.params.postId, user_id: req.body.userId }, updateFields)
+  Forum.updateOne({ _id: req.params.postId, user_id: req.body.user_id }, updateFields)
   .then(updatedPost => {
     if (!updatedPost) {
       return res.json({ result: false, error: 'Not allowed or post not found', });
@@ -91,11 +91,11 @@ router.put('/:postId', (req, res) => {
 //supprimer un post
 //Il faut que seul le user puisse faire la suppression
 router.delete('/:postId', (req, res) => {
-  if (!checkBody(req.body, ['userId'])) {
-    return res.json({ result: false, error: 'Missing or wro,ng userId' });
+  if (!checkBody(req.body, ['user_id'])) {
+    return res.json({ result: false, error: 'Missing or wrong user_id' });
   }
 
-  Forum.findOneAndDelete({ _id: req.params.postId, user_id: req.body.userId })
+  Forum.findOneAndDelete({ _id: req.params.postId, user_id: req.body.user_id })
     .then(deletedPost => {
       if (!deletedPost) {
         return res.json({
@@ -112,8 +112,8 @@ router.delete('/:postId', (req, res) => {
 
 //Supprimer un commentaire,seulement par son auteur (merci ChatGPT)
 router.delete('/:postId/comments/:commentId', (req, res) => {
-  if (!checkBody(req.body, ['userId'])) {
-    return res.json({ result: false, error: 'Missing userId' });
+  if (!checkBody(req.body, ['user_id'])) {
+    return res.json({ result: false, error: 'Missing user_id' });
   }
 
   Forum.findById(req.params.postId)
@@ -127,7 +127,7 @@ router.delete('/:postId/comments/:commentId', (req, res) => {
         return res.json({ result: false, error: 'Comment not found' });
       }
 
-      if (comment.user_id.toString() !== req.body.userId) {
+      if (comment.user_id.toString() !== req.body.user_id) {
         return res.json({ result: false, error: 'Not allowed' });
       }
 
