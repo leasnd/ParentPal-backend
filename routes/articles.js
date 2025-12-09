@@ -19,12 +19,12 @@ router.get('/', (req, res) => {
 });
 
 
-GET /articles/:age
+// GET /articles/:age
 
-//Pour récupérer les articles selon l’âge choisi par le user
-//besoin d'un fetch vers un API. Mais pas encore trouver la bonne API
+// //Pour récupérer les articles selon l’âge choisi par le user
+// //besoin d'un fetch vers un API. Mais pas encore trouver la bonne API
 
-GET /articles/topic/:topic
+// GET /articles/topic/:topic
 
 
 module.exports = router;
