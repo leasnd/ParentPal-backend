@@ -2,10 +2,10 @@ const mongoose = require('mongoose');
 
 const messageSchema = mongoose.Schema({
    
-    message_id:{type: mongoose.Schema.Types.ObjectID, ref:'chats'},
+    forum_id: { type: mongoose.Schema.Types.ObjectId, ref:'forums' },
+    user_id: { type: mongoose.Schema.Types.ObjectId, ref:'users' },
     content: String,
-    created_at:Date,
-    updated_at:Date,
+    created_at: Date,
     isAI:Boolean,
 
 })

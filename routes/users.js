@@ -31,7 +31,7 @@ router.get('/', (req, res) => {
 // });
 
 router.post('/signup', (req, res) => {
-  //Un checkBody pour s'assurer que le user a remplie tous les champs
+  //Un checkBody pour s'assurer que le user a rempli tous les champs
   if (!checkBody(req.body, ['email', 'password'])) {
     res.json({ result: false, error: 'Missing or empty fields' });
     return;
@@ -39,7 +39,6 @@ router.post('/signup', (req, res) => {
 
   // On vérifie s'il est déjà enregistré + hash et token fonctionnels
   User.findOne({ email: req.body.email }).then(data => {
-    console.log(req.body)
     if (data === null) {
       const hash = bcrypt.hashSync(req.body.password, 10);
       const token = uid2(32);
@@ -86,7 +85,7 @@ router.put('/:email', (req, res) => {
   if (req.body.name) updateFields.name = req.body.name;
   if (req.body.email) updateFields.email = req.body.email;
   // if (req.body.password) updateFields.password = req.body.password;
-  if (req.body.situation) updateFields.situatiob = req.body.situation;
+  if (req.body.situation) updateFields.situation = req.body.situation;
 
  
 
