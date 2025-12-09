@@ -1,13 +1,15 @@
 const mongoose = require('mongoose');
 
 const forumSchema = mongoose.Schema({
-  user_id: { type: mongoose.Schema.Types.ObjectId, ref: 'users' },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'users' },
+  name:String,
   title: String,
+  email:String,
   content: String,
   created_at: Date,
 
   comments: [{//tableau des commentaires. sinon c'etait trop chaotique
-    user_id: { type: mongoose.Schema.Types.ObjectId, ref: 'users' },
+    userid: { type: mongoose.Schema.Types.ObjectId, ref: 'users' },
     content: String,
     created_at: Date
   }]

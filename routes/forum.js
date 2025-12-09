@@ -3,114 +3,103 @@ var router = express.Router();
 const Forum = require('../models/forum');
 const { checkBody } = require('../modules/checkBody');
 
-//Affciher tous les posts du forum, à l'arrivée sur la page
-//(optionnel) Si possible en ordre décroissant. Je regarde comment faire
+// récupérer tous les posts
 router.get('/', (req, res) => {
-	Forum.find()
+  Forum.find()
     .then(data => {
-	 res.json({ result: true, posts });
-	})
+      res.json({ result: true, posts: data });
+    })
     .catch(err => {
       res.json({ result: false, error: err.message });
     });
-}); 
+});
 
-//créer un nouveau post
+// créé un post mais via le token plutôt que par le userID qu'on avait avant (vu avec Armand)
 router.post('/', (req, res) => {
-  //Un checkBody pour s'assurer que le user a rempli tous les champs
-  if (!checkBody(req.body, ['userId', 'title', 'content'])) {
-    res.json({ result: false, error: 'Missing or empty fields' });
-    return;
+  console.log("BODY REÇU :", req.body);
+
+  if (!checkBody(req.body, ['token', 'title', 'content'])) {
+    return res.json({ result: false, error: 'Missing or empty fields' });
   }
 
-  const newPost = new Forum({
-  userId: req.body.userId,
-  title: req.body.title,
-  content: req.body.content,
-      });
+const User = require('../models/users');
 
- newPost.save()
-    .then(post => {
-    res.json({ result: true, post });
-    })
-    .catch(err => {
-    res.json({ result: false, error: err.message });
+
+
+User.findOne({ token: req.body.token })
+  .then(user => {
+    if (!user) {
+      return res.json({ result: false, error: 'Invalid token' });
+    }
+
+    const newPost = new Forum({
+      userId: user._id,
+      name:req.body.name,
+      email:req.body.email,
+      title: req.body.title,
+      content: req.body.content,
     });
-});
 
-
-//récupérer tous les posts d'un user
-//(optionnel) Si possible en ordre décroissant. Je regarde comment faire
-router.get('/user/:userId', (req, res) => {
-	Forum.find({user_id: req.params.userId})
-  .then(post => {
-    res.json({ result: true, post });
+    return newPost.save();
   })
-  .catch(err => res.json({ result: false, error: err }));
+  .then(post => res.json({ result: true, post }))
+  .catch(err => res.json({ result: false, error: err.message }));})
+
+
+router.get('/user/:userId', (req, res) => {
+  Forum.find({ userId: req.params.userId })
+    .then(posts => res.json({ result: true, posts }))
+    .catch(err => res.json({ result: false, error: err.message }));
 });
 
-
-//récupérer un post précis
+// pour récupérer uner oute avec l'id du post
 router.get('/:postId', (req, res) => {
   Forum.findById(req.params.postId)
+   .populate('userId', 'email children')
     .then(post => {
-      if (!post) {
-        return res.json({ result: false, error: 'Post not found' });
-      }
+      if (!post) return res.json({ result: false, error: 'Post not found' });
       res.json({ result: true, post });
     })
-    .catch(err => {
-      res.json({ result: false, error: err.message });
-    });
+    .catch(err => res.json({ result: false, error: err.message }));
 });
 
-
-//modifier un post
-//Il faut que seul le user puisse faire les modif
+// pour pouvoir modifier un post (pas en place dans le frontend)
 router.put('/:postId', (req, res) => {
   if (!checkBody(req.body, ['userId'])) {
-    return res.json({ result: false, error: 'Missing or wro,ng userId' });
+    return res.json({ result: false, error: 'Missing or wrong userId' });
   }
 
   const updateFields = {};
   if (req.body.title) updateFields.title = req.body.title;
   if (req.body.content) updateFields.content = req.body.content;
 
-  Forum.updateOne({ _id: req.params.postId, user_id: req.body.userId }, updateFields)
-  .then(updatedPost => {
-    if (!updatedPost) {
-      return res.json({ result: false, error: 'Not allowed or post not found', });
-    }
-    res.json({ result: true, post: updatedPost });
-  })
-  .catch(err => {
-    res.json({ result: false, error: err.message });
-  });
+  Forum.updateOne({ _id: req.params.postId, userId: req.body.userId }, updateFields)
+    .then(updated => {
+      if (updated.modifiedCount === 0) {
+        return res.json({ result: false, error: 'Not allowed or post not found' });
+      }
+      res.json({ result: true });
+    })
+    .catch(err => res.json({ result: false, error: err.message }));
 });
 
-//supprimer un post
-//Il faut que seul le user puisse faire la suppression
+// supprime un post
 router.delete('/:postId', (req, res) => {
   if (!checkBody(req.body, ['userId'])) {
-    return res.json({ result: false, error: 'Missing or wro,ng userId' });
+    return res.json({ result: false, error: 'Missing or wrong userId' });
   }
 
-  Forum.findOneAndDelete({ _id: req.params.postId, user_id: req.body.userId })
+  Forum.findOneAndDelete({ _id: req.params.postId, userId: req.body.userId })
     .then(deletedPost => {
       if (!deletedPost) {
-        return res.json({
-          result: false,
-          error: 'Not allowed to delete or post not found',
-        });
+        return res.json({ result: false, error: 'Not allowed or post not found' });
       }
       res.json({ result: true, deletedPost });
     })
-    .catch(err => {
-      res.json({ result: false, error: err.message });
-    });
-})
+    .catch(err => res.json({ result: false, error: err.message }));
+});
 
-//Supprimer un commentaire,seulement par son auteur (merci ChatGPT)
+// supprime un commentaire
 router.delete('/:postId/comments/:commentId', (req, res) => {
   if (!checkBody(req.body, ['userId'])) {
     return res.json({ result: false, error: 'Missing userId' });
@@ -118,28 +107,20 @@ router.delete('/:postId/comments/:commentId', (req, res) => {
 
   Forum.findById(req.params.postId)
     .then(post => {
-      if (!post) {
-        return res.json({ result: false, error: 'Post not found' });
-      }
+      if (!post) return res.json({ result: false, error: 'Post not found' });
 
       const comment = post.comments.id(req.params.commentId);
-      if (!comment) {
-        return res.json({ result: false, error: 'Comment not found' });
-      }
+      if (!comment) return res.json({ result: false, error: 'Comment not found' });
 
-      if (comment.user_id.toString() !== req.body.userId) {
+      if (comment.userId.toString() !== req.body.userId) {
         return res.json({ result: false, error: 'Not allowed' });
       }
 
       comment.remove();
       return post.save();
     })
-    .then(updatedPost => {
-      res.json({ result: true, post: updatedPost });
-    })
-    .catch(err => {
-      res.json({ result: false, error: err.message });
-    });
+    .then(updatedPost => res.json({ result: true, post: updatedPost }))
+    .catch(err => res.json({ result: false, error: err.message }));
 });
 
 module.exports = router;

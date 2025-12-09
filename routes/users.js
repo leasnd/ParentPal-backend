@@ -63,15 +63,16 @@ router.post('/signup', (req, res) => {
 
 //Route Signin focntionnelle
 router.post('/signin', (req, res) => {
+  console.log(req.body)
   if (!checkBody(req.body, ['email', 'password'])) {
     res.json({ result: false, error: 'Missing or empty fields' });
     return;
   }
 
   User.findOne({ email: req.body.email }).then(data => {
-    console.log(req.body)
+    
     if (data && bcrypt.compareSync(req.body.password, data.password)) {
-      res.json({ result: true, email: data.email, children: data.children });
+      res.json({ result: true, email: data.email, children: data.children, token: data.token });
     } else {
       res.json({ result: false, error: 'User not found or wrong password' });
     }
