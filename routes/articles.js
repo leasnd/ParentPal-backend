@@ -5,9 +5,6 @@ const fetch = require('node-fetch');
 
 
 //Route GET pour récupérer tous les articles
-
-
-
 router.get('/', (req, res) => {
   fetch(`https://odphp.health.gov/myhealthfinder/api/v4/topicsearch.json?TopicId=527`)
     .then(response => response.json())
@@ -20,5 +17,14 @@ router.get('/', (req, res) => {
     //   }
     });
 });
+
+
+GET /articles/:age
+
+//Pour récupérer les articles selon l’âge choisi par le user
+//besoin d'un fetch vers un API. Mais pas encore trouver la bonne API
+
+GET /articles/topic/:topic
+
 
 module.exports = router;
