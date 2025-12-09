@@ -4,8 +4,8 @@ const Children = require('../models/children');
 const { checkBody } = require('../modules/checkBody');
 
 //liste des enfants du user 
-router.get('/user/:userId', (req, res) => {
-    Children.find({ user_id: req.params.userId })
+router.get('/user/:user_id', (req, res) => {
+    Children.find({ user_id: req.params.user_id })
    .then(data => res.json({ result: true, children: data }))
     .catch(err => {
       console.error(err);
@@ -14,115 +14,181 @@ router.get('/user/:userId', (req, res) => {
 });
 
 //Pour créer un enfant
-router.post('/', (req, res) => {
-  //Un checkBody pour s'assurer que le user a remplie tous les champs
-  if (!checkBody(req.body, ['user_id', 'name', 'birthday'])) {
-    res.json({ result: false, error: 'Missing or empty fields' });
-    return;
-  }
-
-  const newChild = new Children({
-          user_id: req.body.user_id,
-          name: req.body.name,
-          birthday: new Date(req.body.birthday),
-          size: req.body.size || null,
-          weight: req.body.weight || null,
-          photo_url: req.body.photo_url || null,
-          video_url: req.body.video_url || null,
-          note: req.body.note || null,
+router.post('/', async (req, res) => {
+    //Un checkBody pour s'assurer que le user a remplie tous les champs
+    if (!checkBody(req.body, ['token', 'name', 'birthday'])) {
+      return res.json({ result: false, error: 'Missing or empty fields' });
+    }
+  
+    try {
+      const user = await User.findOne({ token: req.body.token });
+      if (!user) {
+        return res.json({ result: false, error: 'Invalid token' });
+      }
+  
+      const newChild = new Children({
+        user_id: user._id,
+        name: req.body.name,
+        birthday: new Date(req.body.birthday),
+        size: req.body.size || null,
+        weight: req.body.weight || null,
+        photo_url: req.body.photo_url || [],
+        video_url: req.body.video_url || [],
+        note: req.body.note || null,
       });
-      newChild.save()
-    .then(childSaved => res.json({ result: true, childSaved }))
+  
+      const childSaved = await newChild.save();
+      res.json({ result: true, child: childSaved });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ result: false, error: 'Database error' });
+    }
+  });
+
+
+//Trouver un enfant danzs la BDD
+router.get('/:childId', (req, res) => {
+  Children.findById(req.params.childId)
+    .then(data => {
+      if (!data) {
+        return res.json({ result: false, error: 'Child not found' });
+      }
+      res.json({ result: true, child: data });
+    })
     .catch(err => {
       console.error(err);
       res.status(500).json({ result: false, error: 'Database error' });
     });
 });
 
+//Mettre à jour profil, âge, taille, poids , etc... (via token)
+router.put('/:childId', async (req, res) => {
+  try {
+    if (!checkBody(req.body, ['token'])) {
+      return res.json({ result: false, error: 'Missing token' });
+    }
 
-//Trouver un enfant danzs la BDD
-router.get('/:childId', (req, res) => {
-    Children.findById(req.params.childId)
-    .then(data => {
-          if (!data) {
-        return res.json({ result: false, error: 'Child not found' });
-      }
-      res.json({ result: true, child: data });
-    })
+    const user = await User.findOne({ token: req.body.token });
+    if (!user) {
+      return res.json({ result: false, error: 'Invalid token' });
+    }
+
+    const update = {};
+    if (req.body.name) update.name = req.body.name;
+    if (req.body.birthday) update.birthday = new Date(req.body.birthday);
+    if (req.body.size !== undefined) update.size = req.body.size;//le "undefined" c'est au cas où un user mettrait 0 ou rien
+    if (req.body.weight !== undefined) update.weight = req.body.weight;//le "undefined" c'est au cas où un user mettrait 0 ou rien
+    if (req.body.photo_url) update.photo_url = req.body.photo_url;
+    if (req.body.video_url) update.video_url = req.body.video_url;
+    if (req.body.note) update.note = req.body.note;
+
+    if (Object.keys(update).length === 0) {
+      return res.json({ result: false, error: 'No fields to update' });
+    }
+
+    const updated = await Children.findOneAndUpdate(
+      { _id: req.params.childId, user_id: user._id },
+      update,
+      { new: true },
+    );
+
+    if (!updated) {
+      return res.json({ result: false, error: 'Not allowed or child not found' });
+    }
+
+    res.json({ result: true, child: updated });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ result: false, error: 'Database error' });
+  }
 });
 
-//Mettre à jour profil, âge, taille, poids , etc...
-router.put('/:childId', (req, res) => {
-  const update = {};
-
-  
- if (req.body.name) update.name = req.body.name;
-  if (req.body.birthday) update.birthday = new Date(req.body.birthday);
-  if (req.body.size !== undefined) update.size = req.body.size; //le "unddefined" c'est au cas où un user mettrait 0 ou rien
-  if (req.body.weight !== undefined) update.weight = req.body.weight;//le "unddefined" c'est au cas où un user mettrait 0 ou rien
-  if (req.body.photo_url) update.photo_url = req.body.photo_url;
-  if (req.body.video_url) update.video_url = req.body.video_url;
-  if (req.body.note) update.note = req.body.note;
-
-  // Si aucun champ n'est à mettre à jour
-  if (Object.keys(update).length === 0) {
-    return res.json({ result: false, error: 'No fields to update' });
-  }
- 
-    Children.findByIdAndUpdate(req.params.childId, update, { new: true })
-        .then(updated => {
-          if (!updated) {
-            return res.json({ result: false, error: 'Child not found' });
-          }
-          res.json({ result: true, child: updated });
-        })
-        .catch(err => {
-          console.error(err);
-          res.status(500).json({ result: false, error: 'Database error' });
-        });
-    });
-
-
 //Supprimer un profil enfant
-router.delete('/:childId', (req, res) => {
-  Children.findOne(req.params.childId)
-  .then(deletedChild => {
-      if (!deletedChild) {
-        return res.json({ result: false, error: 'Child not found' });
-      }
-      res.json({ result: true, child: deletedChild });
-    })
+// Exemple pour le DELETE
+router.delete('/:childId', async (req, res) => {
+  if (!checkBody(req.body, ['token'])) {
+    return res.json({ result: false, error: 'Missing token' });
+  }
+
+  try {
+    const user = await User.findOne({ token: req.body.token });
+    if (!user) {
+      return res.json({ result: false, error: 'Invalid token' });
+    }
+
+    const deletedChild = await Children.findOneAndDelete({
+      _id: req.params.childId,
+      user_id: user._id,
     });
+
+    if (!deletedChild) {
+      return res.json({ result: false, error: 'Not allowed or child not found' });
+    }
+
+    res.json({ result: true, child: deletedChild });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ result: false, error: 'Database error' });
+  }
+});
+
 
 
     //Route pour ajouter une photo
-    router.put('/:childId/addPhoto', (req, res) => {
-      if (!req.body.url) {
-        return res.json({ result: false, error: 'Missing photo URL' });
+    router.put('/:childId/addPhoto', async (req, res) => {
+      if (!checkBody(req.body, ['token', 'url'])) {
+        return res.json({ result: false, error: 'Missing token or photo URL' });
       }
     
-      Children.findByIdAndUpdate(
-        req.params.childId,
-        { $push: { photo_url: req.body.url } },
-        { new: true }
-      )
-      .then(updated => res.json({ result: true, child: updated }))
-      .catch(err => res.status(500).json({ result: false, error: 'Database error' }));
+      try {
+        const user = await User.findOne({ token: req.body.token });
+        if (!user) {
+          return res.json({ result: false, error: 'Invalid token' });
+        }
+    
+        const updated = await Children.findOneAndUpdate(
+          { _id: req.params.childId, user_id: user._id },
+          { $push: { photo_url: req.body.url } },
+          { new: true },
+        );
+    
+        if (!updated) {
+          return res.json({ result: false, error: 'Not allowed or child not found' });
+        }
+    
+        res.json({ result: true, child: updated });
+      } catch (err) {
+        res.status(500).json({ result: false, error: 'Database error' });
+      }
     });
     
     //Même route mais pour ajouter une video
-    router.put('/:childId/addVideo', (req, res) => {
-      if (!req.body.url) {
-        return res.json({ result: false, error: 'Missing video URL' });
+    router.put('/:childId/addVideo', async (req, res) => {
+      if (!checkBody(req.body, ['token', 'url'])) {
+        return res.json({ result: false, error: 'Missing token or video URL' });
       }
     
-      Children.findByIdAndUpdate(
-        req.params.childId,
-        { $push: { video_url: req.body.url } },
-        { new: true }
-      )
-      .then(updated => res.json({ result: true, child: updated }))
-      .catch(err => res.status(500).json({ result: false, error: 'Database error' }));
+      try {
+        const user = await User.findOne({ token: req.body.token });
+        if (!user) {
+          return res.json({ result: false, error: 'Invalid token' });
+        }
+    
+        const updated = await Children.findOneAndUpdate(
+          { _id: req.params.childId, user_id: user._id },
+          { $push: { video_url: req.body.url } },
+          { new: true },
+        );
+    
+        if (!updated) {
+          return res.json({ result: false, error: 'Not allowed or child not found' });
+        }
+    
+        res.json({ result: true, child: updated });
+      } catch (err) {
+        res.status(500).json({ result: false, error: 'Database error' });
+      }
     });
+    
 
 module.exports = router;

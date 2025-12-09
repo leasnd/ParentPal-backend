@@ -55,64 +55,77 @@ router.post('/signup', (req, res) => {
         res.json({ result: true, token });
       });
     } else {
-      // User already exists in database
       res.json({ result: false, error: 'User already exists' });
     }
+ }).catch(err => {
+    res.json({ result: false, error: err.message });
   });
 });
 
 //Route Signin focntionnelle
 router.post('/signin', (req, res) => {
-  console.log(req.body)
   if (!checkBody(req.body, ['email', 'password'])) {
-    res.json({ result: false, error: 'Missing or empty fields' });
-    return;
+    return res.json({ result: false, error: 'Missing or empty fields' });
   }
 
   User.findOne({ email: req.body.email }).then(data => {
-    console.log(req.body)
     if (data && bcrypt.compareSync(req.body.password, data.password)) {
-      res.json({ result: true, email: data.email, children: data.children, token: data.token });
+      res.json({ result: true, token: data.token });
     } else {
       res.json({ result: false, error: 'User not found or wrong password' });
     }
-  });
-});
-
-//Route PUT pour mettre à jour le profil utilisateur
-router.put('/:email', (req, res) => {
-  const updateFields = {};
-
-  if (req.body.name) updateFields.name = req.body.name;
-  if (req.body.email) updateFields.email = req.body.email;
-  // if (req.body.password) updateFields.password = req.body.password;
-  if (req.body.situation) updateFields.situation = req.body.situation;
-
- 
-
-  User.updateOne(req.params.email)
-  .then(updatedUser => {
-    if (!updatedUser) {
-      return res.json({ result: false, error: "User not found" });
-    }
-    res.json({ result: true, child: updatedUser });
-  })
-  .catch(err => {
+  }).catch(err => {
     res.json({ result: false, error: err.message });
   });
 });
 
+//Route PUT pour mettre à jour le profil utilisateur
+router.put('/me', async (req, res) => {
+  if (!checkBody(req.body, ['token'])) {
+    return res.json({ result: false, error: 'Missing token' });
+  }
 
-//Route DELETE pour supprimer le compte du user
-router.delete('/:email', (req, res) => {
-  User.findOne(req.params.email)
-  .then(deletedUser => {
-      if (!deletedUser) {
-        return res.json({ result: false, error: 'User not found' });
-      }
-      res.json({ result: true, child: deletedUser });
-    })
-    });
+  const updateFields = {};
+  if (req.body.name) updateFields.name = req.body.name;
+  if (req.body.email) updateFields.email = req.body.email;
+  if (req.body.situation) updateFields.situation = req.body.situation;
+  if (typeof req.body.children === 'boolean') updateFields.children = req.body.children;
 
+  try {
+    const updatedUser = await User.findOneAndUpdate(
+      { token: req.body.token },
+      updateFields,
+      { new: true },
+    );
+
+    if (!updatedUser) {
+      return res.json({ result: false, error: 'User not found' });
+    }
+
+    res.json({ result: true, user: updatedUser });
+  } catch (err) {
+    res.json({ result: false, error: err.message });
+  }
+});
+
+
+//Route DELETE pour supprimer le compte du user (via token)
+router.delete('/me', async (req, res) => {
+  if (!checkBody(req.body, ['token'])) {
+    return res.json({ result: false, error: 'Missing token' });
+  }
+
+  try {
+    const deletedUser = await User.findOneAndDelete({ token: req.body.token });
+
+    if (!deletedUser) {
+      return res.json({ result: false, error: 'User not found' });
+    }
+
+    res.json({ result: true, user: deletedUser });
+  } catch (err) {
+    res.json({ result: false, error: err.message });
+  }
+});
 
 module.exports = router;
