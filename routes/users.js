@@ -79,10 +79,40 @@ router.post('/signin', (req, res) => {
   });
 });
 
-//Route PUT pour aller sur le profil utilisateur
-router.put('/:email')
+//Route PUT pour mettre à jour le profil utilisateur
+router.put('/:email', (req, res) => {
+  const updateFields = {};
+
+  if (req.body.name) updateFields.name = req.body.name;
+  if (req.body.email) updateFields.email = req.body.email;
+  // if (req.body.password) updateFields.password = req.body.password;
+  if (req.body.situation) updateFields.situatiob = req.body.situation;
+
+ 
+
+  User.updateOne(req.params.email)
+  .then(updatedUser => {
+    if (!updatedUser) {
+      return res.json({ result: false, error: "User not found" });
+    }
+    res.json({ result: true, child: updatedUser });
+  })
+  .catch(err => {
+    res.json({ result: false, error: err.message });
+  });
+});
+
 
 //Route DELETE pour supprimer le compte du user
-router.delete/('/:email')
+router.delete('/:email', (req, res) => {
+  User.findOne(req.params.email)
+  .then(deletedUser => {
+      if (!deletedUser) {
+        return res.json({ result: false, error: 'User not found' });
+      }
+      res.json({ result: true, child: deletedUser });
+    })
+    });
+
 
 module.exports = router;
