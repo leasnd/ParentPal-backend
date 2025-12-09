@@ -33,10 +33,10 @@ router.get('/', (req, res) => {
 
 router.post('/signup', (req, res) => {
   //Un checkBody pour s'assurer que le user a remplie tous les champs
-  if (!checkBody(req.body, ['name', 'email', 'password', 'situation', 'children'])) {
-    res.json({ result: false, error: 'Missing or empty fields' });
-    return;
-  }
+  // if (!checkBody(req.body, ['name', 'email', 'password', 'situation', 'children'])) {
+  //   res.json({ result: false, error: 'Missing or empty fields' });
+  //   return;
+  // }
 
   // On vérifie s'il est déjà enregistré + hash et token fonctionnels
   User.findOne({ email: req.body.email }).then(data => {
@@ -72,8 +72,9 @@ router.post('/signin', (req, res) => {
   }
 
   User.findOne({ email: req.body.email }).then(data => {
+    console.log(req.body)
     if (data && bcrypt.compareSync(req.body.password, data.password)) {
-      res.json({ result: true, token: data.token });
+      res.json({ result: true, token: data.token, email: data.email, children: data.children });
     } else {
       res.json({ result: false, error: 'User not found or wrong password' });
     }
