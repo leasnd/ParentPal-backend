@@ -3,7 +3,12 @@ var router = express.Router();
 const Forum = require('../models/forum');
 const { checkBody } = require('../modules/checkBody');
 
+<<<<<<< HEAD
 // récupérer tous les posts
+=======
+//Afficher tous les posts du forum, à l'arrivée sur la page
+//(optionnel) Si possible en ordre décroissant. Je regarde comment faire
+>>>>>>> 38d680d6b54a75d68f7223b6d6c607237478f14f
 router.get('/', (req, res) => {
   Forum.find()
     .then(data => {
