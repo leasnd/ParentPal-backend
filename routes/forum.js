@@ -2,13 +2,9 @@ var express = require('express');
 var router = express.Router();
 const Forum = require('../models/forum');
 const { checkBody } = require('../modules/checkBody');
+const User = require('../models/users');
 
-<<<<<<< HEAD
-// récupérer tous les posts
-=======
-//Afficher tous les posts du forum, à l'arrivée sur la page
-//(optionnel) Si possible en ordre décroissant. Je regarde comment faire
->>>>>>> 38d680d6b54a75d68f7223b6d6c607237478f14f
+
 router.get('/', (req, res) => {
   Forum.find()
     .then(data => {
@@ -27,7 +23,7 @@ router.post('/', (req, res) => {
     return res.json({ result: false, error: 'Missing or empty fields' });
   }
 
-const User = require('../models/users');
+
 
 
 
@@ -126,6 +122,34 @@ router.delete('/:postId/comments/:commentId', (req, res) => {
     })
     .then(updatedPost => res.json({ result: true, post: updatedPost }))
     .catch(err => res.json({ result: false, error: err.message }));
+});
+
+
+//ajout ou suppression coeur par le user
+router.post('/:postId/like', async (req, res) => {
+  const { token } = req.body;
+  const user = await User.findOne({ token });
+
+  if (!user) {
+    return res.json({ result: false, error: 'Invalid token' });
+  }
+
+  const post = await Forum.findById(req.params.postId);
+  if (!post) {
+    return res.json({ result: false, error: 'Post not found' });
+  }
+
+  const alreadyLiked = post.likes.some(id => id.toString() === user._id.toString());
+
+
+  if (alreadyLiked) {
+    post.likes = post.likes.filter(id => id.toString() !== user._id.toString());
+  } else {
+    post.likes.push(user._id);
+  }
+
+  await post.save();
+  res.json({ result: true, likes: post.likes.length, liked: !alreadyLiked });
 });
 
 module.exports = router;
