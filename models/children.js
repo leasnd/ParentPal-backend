@@ -9,7 +9,6 @@ const childrenSchema = mongoose.Schema({
     photo_url:String,
     video_url:String,
     note:String
-
 })
 
 const Children= mongoose.model('childrens', childrenSchema);
