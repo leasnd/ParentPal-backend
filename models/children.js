@@ -6,8 +6,8 @@ const childrenSchema = mongoose.Schema({
     birthday: Date,
     size: Number, //Peut être String, à voir
     weight: Number, //Peut être String, à voir
-    photo_url:String,
-    video_url:String,
+    photo_url:[String], //ça nous fait un tableau de photos
+    video_url:[String], //ça nous fait un tableau de videos
     note:String
 })
 
