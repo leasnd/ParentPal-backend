@@ -3,10 +3,15 @@ var router = express.Router();
 const Forum = require('../models/forum');
 const User = require('../models/users');
 const { checkBody } = require('../modules/checkBody');
+const User = require('../models/users');
 
+
+<<<<<<< HEAD
 
 // Récupérer tous les posts (optionnel : tri par date)
 
+=======
+>>>>>>> backend
 router.get('/', (req, res) => {
   Forum.find()
     .then(posts => res.json({ result: true, posts }))
@@ -23,11 +28,15 @@ router.post('/', (req, res) => {
     return res.json({ result: false, error: 'Missing or empty fields' });
   }
 
+<<<<<<< HEAD
   User.findOne({ token: req.body.token })
     .then(user => {
       if (!user) {
         return res.json({ result: false, error: 'Invalid token' });
       }
+=======
+
+>>>>>>> backend
 
       const newPost = new Forum({
         userId: user._id,
@@ -145,6 +154,34 @@ router.delete('/:postId/comments/:commentId', async (req, res) => {
   } catch (err) {
     res.json({ result: false, error: err.message });
   }
+});
+
+
+//ajout ou suppression coeur par le user
+router.post('/:postId/like', async (req, res) => {
+  const { token } = req.body;
+  const user = await User.findOne({ token });
+
+  if (!user) {
+    return res.json({ result: false, error: 'Invalid token' });
+  }
+
+  const post = await Forum.findById(req.params.postId);
+  if (!post) {
+    return res.json({ result: false, error: 'Post not found' });
+  }
+
+  const alreadyLiked = post.likes.some(id => id.toString() === user._id.toString());
+
+
+  if (alreadyLiked) {
+    post.likes = post.likes.filter(id => id.toString() !== user._id.toString());
+  } else {
+    post.likes.push(user._id);
+  }
+
+  await post.save();
+  res.json({ result: true, likes: post.likes.length, liked: !alreadyLiked });
 });
 
 module.exports = router;
