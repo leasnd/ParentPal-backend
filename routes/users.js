@@ -79,7 +79,10 @@ router.post('/signin', (req, res) => {
   });
 });
 
+//Route PUT pour aller sur le profil utilisateur
+router.put('/:email')
 
-
+//Route DELETE pour supprimer le compte du user
+router.delete/('/:email')
 
 module.exports = router;
