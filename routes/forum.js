@@ -55,7 +55,7 @@ router.get('/user/:userId', (req, res) => {
 // pour récupérer uner oute avec l'id du post
 router.get('/:postId', (req, res) => {
   Forum.findById(req.params.postId)
-   .populate('userId', 'email children')
+   .populate('userId', 'email children name')
     .then(post => {
       if (!post) return res.json({ result: false, error: 'Post not found' });
       res.json({ result: true, post });

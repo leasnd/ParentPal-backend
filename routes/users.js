@@ -70,7 +70,7 @@ router.post('/signin', (req, res) => {
   }
 
   User.findOne({ email: req.body.email }).then(data => {
-    
+    console.log(req.body)
     if (data && bcrypt.compareSync(req.body.password, data.password)) {
       res.json({ result: true, email: data.email, children: data.children, token: data.token });
     } else {
