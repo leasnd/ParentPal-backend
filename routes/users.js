@@ -12,23 +12,6 @@ router.get('/', (req, res) => {
 	});
 });
 
-//Route POST créée pour tester la connexion avec la BDD
-//La route est fonctionnelle donc on peut la garder si ça vous va
-
-// router.post('/', (req, res) => {
-// //   const newUser = new User({
-//  name: req.body.name,
-//   email: req.body.email,
-//   password: req.body.password,
-//   situation: req.body.situation,
-//   children: req.body.children
-// });
-// newUser.save().then(() => {
-//   User.find().then(data => {
-//   res.json({ allUsers: data });
-// }
-// )});
-// });
 
 router.post('/signup', (req, res) => {
   //Un checkBody pour s'assurer que le user a rempli tous les champs
