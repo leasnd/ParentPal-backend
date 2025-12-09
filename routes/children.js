@@ -4,9 +4,10 @@ const Children = require('../models/children');
 const { checkBody } = require('../modules/checkBody');
 
 //liste des enfants du user 
-router.get('/:userId', (req, res) => {
-    Children.find().then(data => {
-        res.json({ children: data });
+router.get('/user/:userId', (req, res) => {
+    Children.find({ userId: req.params.userId })
+    .then(data => {
+      res.json({ result: true, children: data });
     });
 });
 
@@ -21,12 +22,15 @@ Children.findOne({ childId: req.body.childId, name: req.body.name }).then(data =
     if (data === null) {
 
   const newChild = new Children({
-  name: req.body.name,
-  birthday: req.body.birthday,
+          userId: req.body.userId,
+          name: req.body.name,
+          birthday: req.body.birthday,
+          size: req.body.size || null,
+          weight: req.body.weight || null,
       });
-      newChild.save().then(() => {
-        res.json({ result: true });
-      });
+      newChild.save().then(childSaved => {
+          res.json({ result: true, child: childSaved });
+        });
     } else {
       // User already exists in database
       res.json({ result: false, error: 'Child already exists' });
@@ -37,20 +41,19 @@ Children.findOne({ childId: req.body.childId, name: req.body.name }).then(data =
 
 //Trouver un enfant danzs la BDD
 router.get('/:childId', (req, res) => {
-    Children.findOne({
-      childId: (req.params.childId)
-    })
+    Children.findById(req.params.childId)
     .then(data => {
-        res.json({ child: data });
-    });
+          if (!data) {
+        return res.json({ result: false, error: 'Child not found' });
+      }
+      res.json({ result: true, child: data });
+    })
 });
-
 
 //Mettre à jour profil, âge, taille, poids , etc...
 router.put('/:childId', (req, res) => {
   const updateFields = {};
 
-  // On ne met à jour que les champs envoyés
   if (req.body.name) updateFields.name = req.body.name;
   if (req.body.birthday) updateFields.birthday = req.body.birthday;
   if (req.body.size) updateFields.size = req.body.size;
@@ -72,15 +75,14 @@ router.put('/:childId', (req, res) => {
 
 //Supprimer un profil enfant
 router.delete('/:childId', (req, res) => {
-  Children.findOne({
-      childId: (req.params.childId)
+  Children.findOne(req.params.childId)
+  .then(deletedChild => {
+      if (!deletedChild) {
+        return res.json({ result: false, error: 'Child not found' });
+      }
+      res.json({ result: true, child: deletedChild });
     })
-    if (data) {
-    res.json({ result: true, Children: data });
-  } else {
-    res.json({ result: false, error: "Child not found" });
-  }
-})
+    });
 
 
 module.exports = router;
