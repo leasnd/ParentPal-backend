@@ -1,6 +1,7 @@
 var express = require('express');
 var router = express.Router();
 const Children = require('../models/children');
+const User = require('../models/users');
 const { checkBody } = require('../modules/checkBody');
 
 //liste des enfants du user 
@@ -30,8 +31,8 @@ router.post('/', async (req, res) => {
         user_id: user._id,
         name: req.body.name,
         birthday: new Date(req.body.birthday),
-        size: req.body.size || null,
-        weight: req.body.weight || null,
+        size: req.body.size || null, //"|| null" nous fait une sécurité au cas où le user ne remplit pas ces champs 
+        weight: req.body.weight || null,// et qu'on reçoit un undefined en retrour
         photo_url: req.body.photo_url || [],
         video_url: req.body.video_url || [],
         note: req.body.note || null,
