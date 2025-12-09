@@ -5,7 +5,7 @@ const messageSchema = mongoose.Schema({
     forum_id: { type: mongoose.Schema.Types.ObjectId, ref:'forums' },
     user_id: { type: mongoose.Schema.Types.ObjectId, ref:'users' },
     content: String,
-    created_at: Date,
+    createdAt: { type: Date, default: Date.now },
     isAI:Boolean,
 
 })
