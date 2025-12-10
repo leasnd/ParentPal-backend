@@ -91,7 +91,6 @@ router.put('/me', async (req, res) => {
   }
 });
 
-
 //Route DELETE pour supprimer le compte du user (via token)
 router.delete('/me', async (req, res) => {
   if (!checkBody(req.body, ['token'])) {
