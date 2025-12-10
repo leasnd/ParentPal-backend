@@ -34,9 +34,15 @@ router.post('/signup', (req, res) => {
   children: req.body.children,
   token: token,
       });
-      newUser.save().then(() => {
-        res.json({ result: true, token });
-      });
+      const user = newUser.save(); 
+       res.json({
+      result: true,
+      token: user.token,
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      children: user.children,
+    });
     } else {
       res.json({ result: false, error: 'User already exists' });
     }
@@ -53,7 +59,12 @@ router.post('/signin', (req, res) => {
 
   User.findOne({ email: req.body.email }).then(data => {
     if (data && bcrypt.compareSync(req.body.password, data.password)) {
-      res.json({ result: true, token: data.token });
+      res.json({ result: true, 
+        token:data.token,
+        _id: data._id,
+        name: data.name,
+        email: data.email,
+        children: data.children, });
     } else {
       res.json({ result: false, error: 'User not found or wrong password' });
     }
