@@ -6,6 +6,8 @@ const { checkBody } = require('../modules/checkBody');
 
 
 
+
+
 router.get('/', (req, res) => {
   Forum.find()
     .then(posts => res.json({ result: true, posts }))
@@ -16,7 +18,7 @@ router.get('/', (req, res) => {
 // Créer un post via le token
 
 router.post('/', (req, res) => {
-  console.log("BODY REÇU :", req.body);
+  console.log("BODY POST REÇU :", req.body);
 
   if (!checkBody(req.body, ['token', 'title', 'content'])) {
     return res.json({ result: false, error: 'Missing or empty fields' });
@@ -54,7 +56,9 @@ router.get('/user/:userId', (req, res) => {
 router.get('/:postId', async (req, res) => {
   try {
     const post = await Forum.findById(req.params.postId)
-      .populate('userId', 'email children name');
+      .populate('userId', 'email children name')
+      .populate('comments.userId', 'name email');
+
 
     if (!post) {
       return res.json({ result: false, error: 'Post not found' });
@@ -121,9 +125,30 @@ router.delete('/:postId', async (req, res) => {
   }
 });
 
+// ajouter un commentaire si le post existe
+router.post("/:postId/comment", async (req, res) => {
+  console.log('réception du post :',req.body)
+  const { content, userId, name } = req.body;
+  const post = await Forum.findById(req.params.postId);
+  if (!post) {
+    return res.json({ result: false, error: "Post not found" });
+  }
+  const newComment = {
+  
+    userId,
+    content,
+    created_at: new Date(),
+  };
+  post.comments.push(newComment);
+  await post.save();
+  res.json({ result: true, comment: newComment });
+});
+
+
 // Supprimer un commentaire
 
 router.delete('/:postId/comments/:commentId', async (req, res) => {
+  console.log('action delete demandée :', req.params)
   if (!checkBody(req.body, ['token'])) {
     return res.json({ result: false, error: 'Missing token' });
   }
@@ -154,6 +179,7 @@ router.delete('/:postId/comments/:commentId', async (req, res) => {
 
 // like les posts
 router.post('/:postId/like', async (req, res) => {
+  console.log('post liké')
   const { token } = req.body;
 
   const user = await User.findOne({ token });
