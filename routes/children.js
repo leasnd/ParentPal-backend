@@ -16,8 +16,10 @@ router.get('/user/:user_id', (req, res) => {
 
 //Pour créer un enfant
 router.post('/', async (req, res) => {
+  console.log('POST /children reçu, body :', req.body);//Console.log jjste le temps de toruver d'où vient le pb de création d'enfant 
     //Un checkBody pour s'assurer que le user a remplie tous les champs
     if (!checkBody(req.body, ['token', 'name', 'birthday'])) {
+      console.log('checkBody KO');//Console.log jjste le temps de toruver d'où vient le pb de création d'enfant 
       return res.json({ result: false, error: 'Missing or empty fields' });
     }
   
@@ -39,12 +41,65 @@ router.post('/', async (req, res) => {
       });
   
       const childSaved = await newChild.save();
+      console.log('Child sauvegardé :', childSaved);//Console.log jjste le temps de toruver d'où vient le pb de création d'enfant 
       res.json({ result: true, child: childSaved });
     } catch (err) {
-      console.error(err);
+      console.error('Erreur POST /children :', err);
       res.status(500).json({ result: false, error: 'Database error' });
     }
   });
+
+
+router.get('/me', async (req, res) => {
+  try {
+    const token = req.headers.authorization?.replace("Bearer ", "");
+
+    if (!token) {
+      return res.json({ result: false, error: 'Missing token' });
+    }
+
+    const user = await User.findOne({ token });
+    if (!user) {
+      return res.json({ result: false, error: 'Invalid token' });
+    }
+
+    const children = await Children.find({ user_id: user._id });
+    res.json({ result: true, children });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ result: false, error: 'Database error' });
+  }
+});
+
+//Supprimer un profil enfant
+// Exemple pour le DELETE
+router.delete('/:childId', async (req, res) => {
+  if (!checkBody(req.body, ['token'])) {
+    return res.json({ result: false, error: 'Missing token' });
+  }
+
+  try {
+    const user = await User.findOne({ token: req.body.token });
+    if (!user) {
+      return res.json({ result: false, error: 'Invalid token' });
+    }
+
+    const deletedChild = await Children.findOneAndDelete({
+      _id: req.params.childId,
+      user_id: user._id,
+    });
+
+    if (!deletedChild) {
+      return res.json({ result: false, error: 'Not allowed or child not found' });
+    }
+
+    res.json({ result: true, child: deletedChild });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ result: false, error: 'Database error' });
+  }
+});
 
 
 //Trouver un enfant danzs la BDD
@@ -104,34 +159,6 @@ router.put('/:childId', async (req, res) => {
   }
 });
 
-//Supprimer un profil enfant
-// Exemple pour le DELETE
-router.delete('/:childId', async (req, res) => {
-  if (!checkBody(req.body, ['token'])) {
-    return res.json({ result: false, error: 'Missing token' });
-  }
-
-  try {
-    const user = await User.findOne({ token: req.body.token });
-    if (!user) {
-      return res.json({ result: false, error: 'Invalid token' });
-    }
-
-    const deletedChild = await Children.findOneAndDelete({
-      _id: req.params.childId,
-      user_id: user._id,
-    });
-
-    if (!deletedChild) {
-      return res.json({ result: false, error: 'Not allowed or child not found' });
-    }
-
-    res.json({ result: true, child: deletedChild });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ result: false, error: 'Database error' });
-  }
-});
 
 
 
