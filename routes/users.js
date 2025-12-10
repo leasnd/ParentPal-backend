@@ -27,6 +27,7 @@ router.post('/signup', (req, res) => {
       const token = uid2(32);
 
   const newUser = new User({
+      
   name: req.body.name,
   email: req.body.email,
   password: hash,

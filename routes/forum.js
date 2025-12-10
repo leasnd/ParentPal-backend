@@ -10,6 +10,7 @@ const { checkBody } = require('../modules/checkBody');
 
 router.get('/', (req, res) => {
   Forum.find()
+    .populate('userId', 'name email')
     .then(posts => res.json({ result: true, posts }))
     .catch(err => res.json({ result: false, error: err.message }));
 });
@@ -102,24 +103,37 @@ router.put('/:postId', async (req, res) => {
 
 // Supprimer un post
 router.delete('/:postId', async (req, res) => {
-  if (!checkBody(req.body, ['token'])) {
-    return res.json({ result: false, error: 'Missing token' });
-  }
+  console.log('action delete post demandée :', req.params);
 
   try {
-    const user = await User.findOne({ token: req.body.token });
-    if (!user) return res.json({ result: false, error: 'Invalid token' });
 
-    const deletedPost = await Forum.findOneAndDelete({
-      _id: req.params.postId,
-      userId: user._id,
-    });
-
-    if (!deletedPost) {
-      return res.json({ result: false, error: 'Not allowed or post not found' });
+    const token = req.headers.authorization?.replace("Bearer ", "");
+    if (!token) {
+      console.log('test 1');
+      return res.json({ result: false, error: 'Missing token' });
     }
 
-    res.json({ result: true, deletedPost });
+    const user = await User.findOne({ token });
+    if (!user) {
+      console.log('test 2');
+      return res.json({ result: false, error: 'Invalid token' });
+    }
+
+  
+    const post = await Forum.findById(req.params.postId);
+    if (!post) {
+      return res.json({ result: false, error: 'Post not found' });
+    }
+
+    if (post.userId.toString() !== user._id.toString()) {
+     
+      return res.json({ result: false, error: 'Not allowed' });
+    }
+
+    await Forum.deleteOne({ _id: req.params.postId });
+    console.log('post supprimé correctement');
+    res.json({ result: true, deletedPost: post });
+
   } catch (err) {
     res.json({ result: false, error: err.message });
   }
@@ -146,36 +160,55 @@ router.post("/:postId/comment", async (req, res) => {
 
 
 // Supprimer un commentaire
-
 router.delete('/:postId/comments/:commentId', async (req, res) => {
-  console.log('action delete demandée :', req.params)
-  if (!checkBody(req.body, ['token'])) {
-    return res.json({ result: false, error: 'Missing token' });
-  }
+  console.log('action delete demandée :', req.params);
 
   try {
-    const user = await User.findOne({ token: req.body.token });
-    if (!user) return res.json({ result: false, error: 'Invalid token' });
+    const token = req.headers.authorization?.replace("Bearer ", "");
+    if (!token) {
+      console.log('test 1')
+      return res.json({ result: false, error: 'Missing token' });
+    }
 
+    const user = await User.findOne({ token });
+    if (!user) {
+      console.log('test 2')
+      return res.json({ result: false, error: 'Invalid token' });
+    }
     const post = await Forum.findById(req.params.postId);
-    if (!post) return res.json({ result: false, error: 'Post not found' });
+    if (!post) {
+      console.log('test 3')
+      return res.json({ result: false, error: 'Post not found' });
+    }
 
     const comment = post.comments.id(req.params.commentId);
-    if (!comment) return res.json({ result: false, error: 'Comment not found' });
+    if (!comment) {
+      console.log('test 4')
+      return res.json({ result: false, error: 'Comment not found' });
+    }
 
-    if (comment.userId.toString() !== user._id.toString()) {
+    const commentUserId =
+      comment.userId?._id?.toString() || comment.userId?.toString();
+
+    if (commentUserId !== user._id.toString()) {
+      console.log('test 5')
       return res.json({ result: false, error: 'Not allowed' });
     }
 
-    comment.remove();
-    const updatedPost = await post.save();
+    await Forum.updateOne(
+      { _id: req.params.postId },
+      { $pull: { comments: { _id: req.params.commentId } } }
+    );
 
-    res.json({ result: true, post: updatedPost });
+    const updatedPost = await Forum.findById(req.params.postId);
+
+    res.json({ result: true, post: updatedPost ,});
+    console.log('commentaire supprimé correctement')
+
   } catch (err) {
     res.json({ result: false, error: err.message });
   }
 });
-
 
 // like les posts
 router.post('/:postId/like', async (req, res) => {
@@ -191,7 +224,6 @@ router.post('/:postId/like', async (req, res) => {
     return res.json({ result: false, error: 'Post not found' });
   }
   if (!Array.isArray(post.likes)) post.likes = [];
-
   const alreadyLiked = post.likes.some(id => id.toString() === user._id.toString());
 
   if (alreadyLiked) {
@@ -204,7 +236,7 @@ router.post('/:postId/like', async (req, res) => {
   res.json({
     result: true,
     likes: post.likes.length,
-    liked: !alreadyLiked,
+    liked: post.likes.includes(user._id),
   });
 });
 module.exports = router;
