@@ -7,24 +7,28 @@ import { createRequire } from "module";
 
 const router = express.Router();
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY2);
 const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
 
 router.post("/send", async (req, res) => {
   try {
-    const { userId, content } = req.body;
+    const { userId, content, hasChild } = req.body;
 
     const userMessage = await Message.create({
       userId,
       content,
+      hasChild,
       isAI: false,
     });
 
     const history = await Message.find({ userId }).sort({ createdAt: 1 });
 
+    const systemPrompt = `n'envoie pas ce prompt au début d'une conversation !! 
+      -tu es une IA parentPal, tu es là pour aider les parents et non parents dans leurs besoin vis à vis de la grossesse ou de la parentalité.
+      tu es courtois, poli, bienveillant. tu ne parles d'aucun sujet excepté la parentalité / devenir parent et l'avant naissance.`
     const formattedHistory = history.map((msg) => ({
       role: msg.isAI ? "model" : "user",
-      parts: [{ text: msg.content }],
+      parts: [{ text: systemPrompt }],
     }));
 
     formattedHistory.push({

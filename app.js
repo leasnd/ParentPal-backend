@@ -6,7 +6,7 @@ import path from "path";
 import cookieParser from "cookie-parser";
 import logger from "morgan";
 
-
+// ne pas enlever svp !!!! Ça permet de continuer à se servir des fichiers statiques (public/) sans casser le fichier app. avec le passage en EsModule
 import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
