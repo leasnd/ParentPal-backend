@@ -17,7 +17,7 @@ import "./models/connection.js";
 // Routes
 import indexRouter from "./routes/index.js";
 import usersRouter from "./routes/users.js";
-// import articlesRouter from "./routes/articles.js";
+import articlesRouter from "./routes/articles.js";
 import childrenRouter from "./routes/children.js";
 import aiRouter from "./routes/ai.js";
 import chatRouter from "./routes/chat.js";
@@ -32,13 +32,13 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
 
-app.use("/", indexRouter);
-app.use("/users", usersRouter);
-app.use("/children", childrenRouter);
-// app.use("/articles", articlesRouter);
-app.use("/chat", chatRouter);
-app.use("/forum", forumRouter);
-// app.use("/messages", messagesRouter);
-app.use("/ai", aiRouter);
+app.use('/', indexRouter);
+app.use('/users', usersRouter);
+app.use('/children', childrenRouter);
+app.use('/articles', articlesRouter);
+app.use('/chat', chatRouter);
+app.use('/forum', forumRouter);
+// app.use('/messages', messagesRouter);
+app.use('/ai', aiRouter);
 
 export default app;
