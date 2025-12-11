@@ -1,10 +1,9 @@
-var express = require('express');
-var router = express.Router();
-const Forum = require('../models/forum');
-const User = require('../models/users');
-const { checkBody } = require('../modules/checkBody');
+import express from "express";
+import Forum from "../models/forum.js";
+import User from "../models/users.js";
+import { checkBody } from "../modules/checkBody.js";
 
-
+const router = express.Router();
 
 
 
@@ -239,4 +238,5 @@ router.post('/:postId/like', async (req, res) => {
     liked: post.likes.includes(user._id),
   });
 });
-module.exports = router;
+
+export default router;

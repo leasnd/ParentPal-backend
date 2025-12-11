@@ -1,7 +1,8 @@
-var express = require('express');
-var router = express.Router();
-const Topic= require('../models/topic');
-const fetch = require('node-fetch');
+import express from "express";
+import Topic from "../models/topic.js";
+import fetch from "node-fetch";
+
+const router = express.Router();
 
 
 // //Route GET pour récupérer tous les articles
@@ -27,4 +28,4 @@ const fetch = require('node-fetch');
 // GET /articles/topic/:topic
 
 
-module.exports = router;
+export default router;

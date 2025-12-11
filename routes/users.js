@@ -1,9 +1,11 @@
-var express = require('express');
-var router = express.Router();
-const User = require('../models/users');
-const { checkBody } = require('../modules/checkBody');
-const uid2 = require('uid2');
-const bcrypt = require('bcrypt');
+import express from "express";
+import User from "../models/users.js";
+import { checkBody } from "../modules/checkBody.js";
+import uid2 from "uid2";
+import bcrypt from "bcrypt";
+
+const router = express.Router();
+
 
 //Route GET basique, pour récupérer tous les users
 router.get('/', (req, res) => {
@@ -122,4 +124,4 @@ router.delete('/me', async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

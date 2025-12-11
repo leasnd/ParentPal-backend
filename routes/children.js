@@ -1,8 +1,9 @@
-var express = require('express');
-var router = express.Router();
-const Children = require('../models/children');
-const User = require('../models/users');
-const { checkBody } = require('../modules/checkBody');
+import express from "express";
+import Children from "../models/children.js";
+import User from "../models/users.js";
+import { checkBody } from "../modules/checkBody.js";
+
+const router = express.Router();
 
 //liste des enfants du user 
 router.get('/user/:user_id', (req, res) => {
@@ -219,4 +220,4 @@ router.put('/:childId', async (req, res) => {
     });
     
 
-module.exports = router;
+export default router;

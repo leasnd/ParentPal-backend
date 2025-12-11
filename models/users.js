@@ -1,16 +1,14 @@
-const mongoose = require('mongoose');
+import mongoose from "mongoose";
 
-const userSchema = mongoose.Schema({
-  
+const userSchema = new mongoose.Schema({
   name: String,
   email: String,
   password: String,
   situation: String,
   children: Boolean,
   token: String,
-
 });
 
-const User= mongoose.model('users', userSchema);
+const User = mongoose.model("users", userSchema);
 
-module.exports = User;
+export default User;

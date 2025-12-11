@@ -1,16 +1,16 @@
-const mongoose = require('mongoose');
+import mongoose from "mongoose";
 
-const childrenSchema = mongoose.Schema({
-    user_id:{ type: mongoose.Schema.Types.ObjectId, ref: 'users' },
-    name:String,
-    birthday: Date,
-    size: Number, //Peut être String, à voir
-    weight: Number, //Peut être String, à voir
-    photo_url:[String], //ça nous fait un tableau de photos
-    video_url:[String], //ça nous fait un tableau de videos
-    note:String
-})
+const childrenSchema = new mongoose.Schema({
+  user_id: { type: mongoose.Schema.Types.ObjectId, ref: "users" },
+  name: String,
+  birthday: Date,
+  size: Number,      // Peut devenir String si besoin
+  weight: Number,    // Peut devenir String si besoin
+  photo_url: [String], // Tableau de photos
+  video_url: [String], // Tableau de vidéos
+  note: String,
+});
 
-const Children= mongoose.model('childrens', childrenSchema);
+const Children = mongoose.model("childrens", childrenSchema);
 
-module.exports = Children;
+export default Children;
