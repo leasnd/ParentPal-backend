@@ -8,7 +8,7 @@ require('./models/connection');
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
-// var articlesRouter = require('./routes/articles');
+var articlesRouter = require('./routes/articles');
 var childrenRouter = require('./routes/children');
 var aiRouter= require('./routes/ai');
 var chatRouter = require('./routes/chat');
@@ -27,7 +27,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/children', childrenRouter);
-// app.use('/articles', articlesRouter);
+app.use('/articles', articlesRouter);
 app.use('/chat', chatRouter);
 app.use('/forum', forumRouter);
 // app.use('/messages', messagesRouter);
