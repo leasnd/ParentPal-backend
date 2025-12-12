@@ -1,15 +1,16 @@
-const mongoose = require('mongoose');
+import mongoose from "mongoose";
 
-const messageSchema = mongoose.Schema({
-   
-    // forum_id: { type: mongoose.Schema.Types.ObjectId, ref:'forums' },
-    userId: { type: mongoose.Schema.Types.ObjectId, ref:'users' },
-    content: String,
-    createdAt: { type: Date, default: Date.now },
-    isAI:Boolean,
+const messageSchema = new mongoose.Schema(
+  {
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: "users", required: true },
+    content: { type: String, required: true },
+    isAI: { type: Boolean, required: true },
+  },
+  { timestamps: true }
+);
 
-})
+messageSchema.index({ userId: 1, createdAt: 1 });
 
-const Message= mongoose.model('messages', messageSchema);
+const Message = mongoose.model("messages", messageSchema);
 
-module.exports = Message;
+export default Message;

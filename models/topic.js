@@ -1,17 +1,18 @@
-const mongoose = require('mongoose');
+import mongoose from "mongoose";
 
-const topicsSchema = mongoose.Schema({
-        title:String,
-        description:String,
-        articles:[{
-            topic:{ type: mongoose.Schema.Types.ObjectId, ref: 'users' },
-            title:String,
-            content:String,
-            image_url:String,
-        }]
+const topicsSchema = new mongoose.Schema({
+  title: String,
+  description: String,
+  articles: [
+    {
+      topic: { type: mongoose.Schema.Types.ObjectId, ref: "users" },
+      title: String,
+      content: String,
+      image_url: String,
+    },
+  ],
+});
 
-})
+const Topic = mongoose.model("topics", topicsSchema);
 
-const Topic= mongoose.model('topics', topicsSchema);
-
-module.exports = Topic;
+export default Topic;

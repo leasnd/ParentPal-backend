@@ -1,28 +1,36 @@
-require('dotenv').config();
-var express = require('express');
-var path = require('path');
-var cookieParser = require('cookie-parser');
-var logger = require('morgan');
-require('./models/connection');
+import "dotenv/config";
 
 
-var indexRouter = require('./routes/index');
-var usersRouter = require('./routes/users');
-var articlesRouter = require('./routes/articles');
-var childrenRouter = require('./routes/children');
-var aiRouter= require('./routes/ai');
-var chatRouter = require('./routes/chat');
-var forumRouter = require('./routes/forum');
-// var messagesRouter = require('./routes/messages');
+import express from "express";
+import path from "path";
+import cookieParser from "cookie-parser";
+import logger from "morgan";
 
+// ne pas enlever svp !!!! Ça permet de continuer à se servir des fichiers statiques (public/) sans casser le fichier app. avec le passage en EsModule
+import { fileURLToPath } from "url";
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-var app = express();
+// Connexion DB
+import "./models/connection.js";
 
-app.use(logger('dev'));
+// Routes
+import indexRouter from "./routes/index.js";
+import usersRouter from "./routes/users.js";
+import articlesRouter from "./routes/articles.js";
+import childrenRouter from "./routes/children.js";
+import aiRouter from "./routes/ai.js";
+import chatRouter from "./routes/chat.js";
+import forumRouter from "./routes/forum.js";
+// import messagesRouter from "./routes/messages.js";
+
+const app = express();
+
+app.use(logger("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, "public")));
 
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
@@ -33,6 +41,4 @@ app.use('/forum', forumRouter);
 // app.use('/messages', messagesRouter);
 app.use('/ai', aiRouter);
 
-
-
-module.exports = app;
+export default app;

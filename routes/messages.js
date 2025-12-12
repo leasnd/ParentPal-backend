@@ -1,8 +1,9 @@
-var express = require('express');
-var router = express.Router();
-const Message = require('../models/messages');
-const User = require('../models/users');
-const { checkBody } = require('../modules/checkBody');
+import express from "express";
+import Message from "../models/messages.js";
+import User from "../models/users.js";
+import { checkBody } from "../modules/checkBody.js";
+
+const router = express.Router();
 
 
 // POST /messages – créer un message dans un chat
@@ -22,7 +23,6 @@ router.post('/', async (req, res) => {
     if (!user) {
       return res.json({ result: false, error: 'Invalid token' });
     }
-
 
     const newMessage = new Message({
       forum_id: req.body.forum_id,
@@ -109,4 +109,4 @@ router.delete('/:messageId', async (req, res) => {
 });
 
 
-module.exports = router;
+export default router;

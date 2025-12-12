@@ -1,8 +1,10 @@
-// routes/articles.js
+import express from "express";
+import Topic from "../models/topic.js";
+import fetch from "node-fetch";
 
-const express = require("express");
 const router = express.Router();
-const fetch = require("node-fetch");
+
+
 
 const API_KEY = process.env.NEWS_API_KEY;
 
@@ -56,4 +58,4 @@ router.get("/live", async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

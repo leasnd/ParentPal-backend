@@ -1,12 +1,7 @@
-var express = require('express');
-var router = express.Router();
-const Children = require('../models/children');
-const { checkBody } = require('../modules/checkBody');
+import express from "express";
+import Children from "../models/children.js";
+import { checkBody } from "../modules/checkBody.js";
 
+const router = express.Router();
 
-
-
-
-
-
-module.exports = router;
+export default router;
