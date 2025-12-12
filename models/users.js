@@ -8,8 +8,19 @@ const userSchema = mongoose.Schema({
   situation: String,
   children: Boolean,
   token: String,
+favorites: [
+  {
+    title: String,
+    description: String,
+    image: String,
+    url: String,
+    date: String,
+    source: String,
+  },
+],
 
-});
+
+}); 
 
 const User= mongoose.model('users', userSchema);
 

@@ -52,7 +52,7 @@ router.post('/signup', (req, res) => {
   });
 });
 
-//Route Signin focntionnelle
+//Route Signin fonctionnelle
 router.post('/signin', (req, res) => {
   if (!checkBody(req.body, ['email', 'password'])) {
     return res.json({ result: false, error: 'Missing or empty fields' });
@@ -121,5 +121,50 @@ router.delete('/me', async (req, res) => {
     res.json({ result: false, error: err.message });
   }
 });
+
+// POST /users/favorites
+// Ajoute ou retire un article des favoris
+
+router.post("/favorites", async (req, res) => {
+  const { token, articleId } = req.body;
+
+  if (!token || !articleId) {
+    return res.json({
+      result: false,
+      error: "Token ou article manquant",
+    });
+  }
+
+  // On retrouve l'utilisateur
+  const user = await User.findOne({ token });
+
+  if (!user) {
+    return res.json({
+      result: false,
+      error: "Utilisateur introuvable",
+    });
+  }
+
+  // Vérifie si l'article est déjà favori
+  const alreadyFavorite = user.favorites.includes(articleId);
+
+  if (alreadyFavorite) {
+    // On retire
+    user.favorites = user.favorites.filter(
+      (id) => id.toString() !== articleId
+    );
+  } else {
+    // On ajoute
+    user.favorites.push(articleId);
+  }
+
+  await user.save();
+
+  res.json({
+    result: true,
+    favorites: user.favorites,
+  });
+});
+
 
 module.exports = router;
