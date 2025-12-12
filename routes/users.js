@@ -54,7 +54,7 @@ router.post('/signup', async (req, res) => {
   }
 });
 
-//Route Signin focntionnelle
+//Route Signin fonctionnelle
 router.post('/signin', (req, res) => {
   if (!checkBody(req.body, ['email', 'password'])) {
     return res.json({ result: false, error: 'Missing or empty fields' });
@@ -75,6 +75,27 @@ router.post('/signin', (req, res) => {
     res.json({ result: false, error: err.message });
   });
 });
+
+//Route GET pour le Profil Uqser
+// Route GET pour récupérer le profil utilisateur (via token)
+router.get('/me', async (req, res) => {
+  try {
+    const token = req.headers.authorization?.replace("Bearer ", "");
+    if (!token) {
+      return res.status(401).json({ result: false, error: 'Missing token' });
+    }
+
+    const user = await User.findOne({ token }).select('-password');
+    if (!user) {
+      return res.status(404).json({ result: false, error: 'User not found' });
+    }
+
+    res.json({ result: true, user });
+  } catch (err) {
+    res.status(500).json({ result: false, error: err.message });
+  }
+});
+
 
 //Route PUT pour mettre à jour le profil utilisateur
 router.put('/me', async (req, res) => {

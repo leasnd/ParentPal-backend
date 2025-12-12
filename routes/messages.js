@@ -24,7 +24,6 @@ router.post('/', async (req, res) => {
       return res.json({ result: false, error: 'Invalid token' });
     }
 
-
     const newMessage = new Message({
       forum_id: req.body.forum_id,
       user_id: user._id,
