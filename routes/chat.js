@@ -18,6 +18,7 @@ router.post("/send", async (req, res) => {
       userId,
       content,
       hasChild,
+      CreatedAt,
       isAI: false,
     });
 
@@ -44,6 +45,7 @@ router.post("/send", async (req, res) => {
 
     const aiMessage = await Message.create({
       userId,
+      CreatedAt,
       content: aiContent,
       isAI: true,
     });
