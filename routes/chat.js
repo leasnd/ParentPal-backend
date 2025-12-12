@@ -60,9 +60,12 @@ router.post("/send", async (req, res) => {
  // Renvoie tout l'historique trié
 
 router.get("/history/:userId/:conversationId", async (req, res) => {
+  const { userId, conversationId } = req.params;
+
   try {
     const messages = await Message.find({
-      userId: req.params.userId,
+      conversationId,
+      userId
     }).sort({ createdAt: 1 });
 
     res.json(messages);
@@ -72,4 +75,36 @@ router.get("/history/:userId/:conversationId", async (req, res) => {
   }
 });
 
+// pour récuperer toutes les conversations par user
+router.get("/history/:userId", async (req, res) => {
+  const userId = req.params.userId;
+
+  try {
+    const messages = await Message.find({ userId: userId });
+    const conversations = [];
+
+    messages.forEach((msg) => {
+      const exists = conversations.find(
+        (c) => c._id === msg.conversationId
+      );
+      if (!exists) {
+        conversations.push({
+          _id: msg.conversationId,
+          title: msg.conversationId,
+          content: msg.content,
+          created_at: msg.createdAt,
+          userId: msg.userId,
+        });
+      }
+    });
+    res.json({
+      result: true,
+      conversations: conversations,
+    });
+
+  } catch (err) {
+    console.log("Erreur /chat/history :", err);
+    res.json({ result: false, error: "Erreur serveur" });
+  }
+});
 export default router;
