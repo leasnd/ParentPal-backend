@@ -54,7 +54,7 @@ router.post('/signup', async (req, res) => {
   }
 });
 
-//Route Signin focntionnelle
+//Route Signin fonctionnelle
 router.post('/signin', (req, res) => {
   if (!checkBody(req.body, ['email', 'password'])) {
     return res.json({ result: false, error: 'Missing or empty fields' });
