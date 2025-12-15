@@ -33,4 +33,5 @@ const articleSchema = new mongoose.Schema({
 });
 
 // Export du modèle
-module.exports = mongoose.model("articles", articleSchema);
+const Article = mongoose.model("articles", articleSchema);
+export default Article;
