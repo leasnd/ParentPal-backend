@@ -34,7 +34,7 @@ router.post('/signup', async (req, res) => {
       email: req.body.email,
       password: hash,
       situation: req.body.situation || null,
-      children: [],
+      // children: [],
       token,
     });
 
