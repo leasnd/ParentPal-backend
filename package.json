@@ -17,6 +17,7 @@
     "morgan": "~1.9.1",
     "node-fetch": "2",
     "nodemon": "^3.1.11",
+    "rss-parser": "^3.13.0",
     "uid2": "^1.0.0"
   }
 }
