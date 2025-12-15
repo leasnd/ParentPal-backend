@@ -187,4 +187,21 @@ router.delete('/:userId/:conversationId', async (req, res) => {
     res.json({ result: false, error: err.message });
   }
 });
+
+// renommer une conv
+router.put("/rename", async (req, res) => {
+  try {
+    const { conversationId, newName } = req.body;
+
+    await Message.updateMany(
+      { conversationId },
+      { conversationId: newName }
+    );
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Erreur rename:", err);
+    res.status(500).json({ error: "Erreur serveur" });
+  }
+});
 export default router;
