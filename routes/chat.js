@@ -7,10 +7,19 @@ import { createRequire } from "module";
 
 const router = express.Router();
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY5);
-const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
+// const randomNumber = Math.floor(Math.random()*11)
+
+// const genAI = new GoogleGenerativeAI(process.env[`GEMINI_API_KEY${randomNumber}`]);
+// const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
 
 router.post("/send", async (req, res) => {
+  
+const randomNumber = Math.floor(Math.random()*10)+1;
+
+const genAI = new GoogleGenerativeAI(process.env[`GEMINI_API_KEY${randomNumber}`]);
+const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
+  console.log('clé utiisée :', randomNumber)
+  
   try {
     const { userId, content, hasChild, conversationId } = req.body;
 
@@ -22,24 +31,54 @@ router.post("/send", async (req, res) => {
       isAI: false,
     });
 
-    const history = await Message.find({ conversationId }).sort({ createdAt: 1 });
+  // 1. Récupération de l’historique
+const history = await Message.find({ conversationId }).sort({ createdAt: 1 });
 
-    const systemPrompt = `
-      -tu es une IA parentPal, tu es là pour aider les parents et non parents dans leurs besoin vis à vis de la grossesse ou de la parentalité.
-      tu es courtois, poli, bienveillant. tu ne parles d'aucun sujet excepté la parentalité / devenir parent et l'avant naissance.`
-    const formattedHistory = history.map((msg) => ({
-      role: msg.isAI ? "model" : "user",
-      parts: [{ text: systemPrompt }],
-    }));
+// 2. On prépare l’historique pour Gemini
+const formattedHistory = [];
 
-    formattedHistory.push({
-      role: "user",
-      parts: [{ text: content }],
-    });
+// --- PREMIER MESSAGE : on ajoute le systemPrompt ---
+  formattedHistory.push({
+    role: "user",
+    parts: [{
+      text: `
+[INSTRUCTION POUR L'IA — NE PAS RÉPONDRE À CE MESSAGE]
 
-    const result = await model.generateContent({
-      contents: formattedHistory,
-    });
+Tu es ParentPal, une IA spécialisée dans :
+- la parentalité
+- la grossesse
+- l’éducation
+- l’enfance
+- l’avant-naissance
+
+Règles :
+1. Tu es bienveillant, courtois et poli.
+2. Tu ne parles QUE de parentalité, grossesse, éducation ou enfance.
+3. Si la question sort de ce cadre, tu réponds poliment que tu ne peux pas traiter ce sujet.
+
+Fin des instructions.
+      `
+    }]
+  });
+
+
+
+history.forEach(msg => {
+  formattedHistory.push({
+    role: msg.isAI ? "model" : "user",
+    parts: [{ text: msg.content }]
+  });
+});
+
+// formattedHistory.push({
+//   role: "user",
+//   parts: [{ text: content }]
+// });
+
+const chat = model.startChat({
+  history: formattedHistory
+});
+const result = await chat.sendMessage(content);
 
     const aiContent = result.response.text();
 
@@ -56,6 +95,8 @@ router.post("/send", async (req, res) => {
     res.status(500).json({ error: "Erreur serveur" });
   }
 });
+
+
 
  // Renvoie tout l'historique trié
 
