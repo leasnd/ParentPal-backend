@@ -22,6 +22,9 @@ import childrenRouter from "./routes/children.js";
 import aiRouter from "./routes/ai.js";
 import chatRouter from "./routes/chat.js";
 import forumRouter from "./routes/forum.js";
+import favoritesRouter from "./routes/favorites.js";
+
+
 // import messagesRouter from "./routes/messages.js";
 
 const app = express();
@@ -36,6 +39,7 @@ app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/children', childrenRouter);
 app.use('/articles', articlesRouter);
+app.use("/favorites", favoritesRouter);
 app.use('/chat', chatRouter);
 app.use('/forum', forumRouter);
 // app.use('/messages', messagesRouter);
