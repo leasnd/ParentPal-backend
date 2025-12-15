@@ -7,7 +7,7 @@
 //  - ageMin/Max  : filtres d’âge pour un tri intelligent
 //  - date        : date de publication
 
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const articleSchema = mongoose.Schema({
   title: {
@@ -51,3 +51,5 @@ const articleSchema = mongoose.Schema({
 
 // Export du modèle
 module.exports = mongoose.model("articles", articleSchema);
+
+export default User;

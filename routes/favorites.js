@@ -4,9 +4,10 @@
 // - POST   /favorites/toggle =  ajouter / retirer un favori
 // - GET    /favorites        = récupérer les favoris du user
 
-const express = require("express");
+import express from "express";
+import User from "../models/users.js";
+
 const router = express.Router();
-const User = require("../models/users");
 
 
 // POST /favorites/toggle
