@@ -1,59 +1,46 @@
 import express from "express";
-import Topic from "../models/topic.js";
-import fetch from "node-fetch";
+import Article from "../models/Article.js";
 
 const router = express.Router();
 
+// =======================================================
+// GET /articles
+// Articles ParentPal stockés en base (DB)
 
-
-const API_KEY = process.env.NEWS_API_KEY;
-
-// GET /articles/live
-// Récupère des articles liés à la parentalité / enfants (NewsAPI)
-
-router.get("/live", async (req, res) => {
+router.get("/", async (req, res) => {
   try {
-    const query =
-      "enfant OR bébé OR parentalité OR grossesse OR éducation OR parents";
+    const articles = await Article.find().sort({ date: -1 });
 
-    const url = `https://newsapi.org/v2/everything?` +
-      `q=${encodeURIComponent(query)}` +
-      `&language=fr` +
-      `&sortBy=publishedAt` +
-      `&pageSize=20` +
-      `&apiKey=${API_KEY}`;
-
-    const response = await fetch(url);
-    const data = await response.json();
-
-    if (data.status !== "ok") {
-      return res.status(400).json({
-        result: false,
-        error: data.message || "Erreur NewsAPI",
-      });
-    }
-
-    // Nettoyage / formatage pour le front
-    const articles = data.articles
-      .filter(a => a.title && a.urlToImage)
-      .map(a => ({
-        id: a.url, // identifiant unique externe
-        title: a.title,
-        description: a.description,
-        content: a.content,
-        image: a.urlToImage,
-        url: a.url,
-        date: a.publishedAt,
-        source: a.source?.name,
-      }));
-
-    res.json({ result: true, articles });
-
+    res.json({
+      result: true,
+      articles,
+    });
   } catch (error) {
-    console.log("Erreur NewsAPI :", error);
+    console.error("Erreur articles DB :", error);
     res.status(500).json({
       result: false,
-      error: "Erreur serveur NewsAPI",
+      error: "Erreur serveur articles",
+    });
+  }
+});
+
+
+// GET /articles/internal
+// Articles internes ParentPal (si besoin plus tard)
+
+router.get("/internal", async (req, res) => {
+  try {
+    const articles = await Article.find({ internal: true }).sort({ date: -1 });
+
+    res.json({
+      result: true,
+      articles,
+    });
+  } catch (error) {
+    console.error("Erreur articles internes :", error);
+    res.status(500).json({
+      result: false,
+      error: "Erreur serveur articles internes",
     });
   }
 });
