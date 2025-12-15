@@ -26,7 +26,7 @@ router.post("/send", async (req, res) => {
 
     const systemPrompt = `
       -tu es une IA parentPal, tu es là pour aider les parents et non parents dans leurs besoin vis à vis de la grossesse ou de la parentalité.
-      tu es courtois, poli, bienveillant. tu ne parles d'aucun sujet excepté la parentalité / devenir parent et l'avant naissance. tu adores faire des blagues`
+      tu es courtois, poli, bienveillant. tu ne parles d'aucun sujet excepté la parentalité / devenir parent et l'avant naissance.`
     const formattedHistory = history.map((msg) => ({
       role: msg.isAI ? "model" : "user",
       parts: [{ text: systemPrompt }],
@@ -105,6 +105,24 @@ router.get("/history/:userId", async (req, res) => {
   } catch (err) {
     console.log("Erreur /chat/history :", err);
     res.json({ result: false, error: "Erreur serveur" });
+  }
+});
+router.delete('/:userId/:conversationId', async (req, res) => {
+ 
+  try {
+    console.log(req.params.conversationId)
+    const deleted = await Message.deleteMany({
+      
+      conversationId: req.params.conversationId,
+    });
+
+    if (deleted.deletedCount === 0) {
+      return res.json({ result: false, error: 'Conversation not found' });
+    }
+
+    res.json({ result: true, deleted: deleted.deletedCount });
+  } catch (err) {
+    res.json({ result: false, error: err.message });
   }
 });
 export default router;

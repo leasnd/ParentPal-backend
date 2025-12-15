@@ -14,7 +14,7 @@ const API_KEY = process.env.NEWS_API_KEY;
 router.get("/live", async (req, res) => {
   try {
     const query =
-      "enfant OR bébé OR parentalité OR grossesse OR éducation OR parents";
+      "enfants parents";
 
     const url = `https://newsapi.org/v2/everything?` +
       `q=${encodeURIComponent(query)}` +
