@@ -75,8 +75,28 @@ router.get("/history/:userId/:conversationId", async (req, res) => {
   }
 });
 
+router.get("/history/:conversationId", async (req, res) => {
+  try {
+    const { conversationId } = req.params;
+
+    const messages = await Message.find({
+      conversationId: conversationId,
+    })
+      .sort({ createdAt: 1 });
+
+    if (!messages || messages.length === 0) {
+      return res.json({ result: false, error: "Conversation not found" });
+    }
+    console.log(conversationId)
+    res.json({ result: true, messages });
+  } catch (err) {
+    res.json({ result: false, error: err.message });
+  }
+});
+
+
 // pour récuperer toutes les conversations par user
-router.get("/history/:userId", async (req, res) => {
+router.get("/list/:userId", async (req, res) => {
   const userId = req.params.userId;
 
   try {
@@ -110,10 +130,11 @@ router.get("/history/:userId", async (req, res) => {
 router.delete('/:userId/:conversationId', async (req, res) => {
  
   try {
-    console.log(req.params.conversationId)
+    console.log('supprimé par rapport à ces infos :',req.params)
     const deleted = await Message.deleteMany({
       
       conversationId: req.params.conversationId,
+      userId:req.params.userId,
     });
 
     if (deleted.deletedCount === 0) {
