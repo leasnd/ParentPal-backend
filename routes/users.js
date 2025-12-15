@@ -8,10 +8,14 @@ const router = express.Router();
 
 
 //Route GET basique, pour récupérer tous les users
-router.get('/', (req, res) => {
-	User.find().then(data => {
-		res.json({ users: data });
-	});
+router.get('/', async (req, res) => {
+  try {
+    const users = await User.find();
+    res.json({ users });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ result: false, error: error.message });
+  }
 });
 
 
@@ -54,29 +58,34 @@ router.post('/signup', async (req, res) => {
   }
 });
 
-//Route Signin fonctionnelle
-router.post('/signin', (req, res) => {
-  if (!checkBody(req.body, ['email', 'password'])) {
-    return res.json({ result: false, error: 'Missing or empty fields' });
-  }
-
-  User.findOne({ email: req.body.email }).then(data => {
-    if (data && bcrypt.compareSync(req.body.password, data.password)) {
-      res.json({ result: true, 
-        token:data.token,
-        _id: data._id,
-        name: data.name,
-        email: data.email,
-        children: data.children, });
-    } else {
-      res.json({ result: false, error: 'User not found or wrong password' });
+//Route Signin fonctionnelle (async/await au lieu de .then)
+router.post('/signin', async (req, res) => {
+  try {
+    if (!checkBody(req.body, ['email', 'password'])) {
+      return res.json({ result: false, error: 'Missing or empty fields' });
     }
-  }).catch(err => {
+
+    const user = await User.findOne({ email: req.body.email });
+
+    if (!user || !bcrypt.compareSync(req.body.password, user.password)) {
+      return res.json({ result: false, error: 'User not found or wrong password' });
+    }
+
+    res.json({
+      result: true,
+      token: user.token,
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      children: user.children,
+    });
+
+  } catch (err) {
     res.json({ result: false, error: err.message });
-  });
+  }
 });
 
-//Route GET pour le Profil Uqser
+
 // Route GET pour récupérer le profil utilisateur (via token)
 router.get('/me', async (req, res) => {
   try {

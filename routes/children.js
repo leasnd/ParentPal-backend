@@ -50,6 +50,7 @@ router.post('/', async (req, res) => {
     }
   });
 
+
 router.get('/me', async (req, res) => {
   try {
     const token = req.headers.authorization?.replace("Bearer ", "");

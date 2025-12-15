@@ -36,9 +36,8 @@ router.post('/', async (req, res) => {
       created_at: new Date(),//date automatique
     });
 
-  newMessage.save().then(saved => {
+  const message = await newMessage.save();
       res.json({ result: true, message: saved });
-    });
 
   } catch (error) {
     console.error(error);
@@ -47,11 +46,17 @@ router.post('/', async (req, res) => {
 });
 
 // GET pour récupérer tous les messages d’un chat
-router.get('/:forumId', (req, res) => {
-  Message.find({ forum_id: req.params.forumId })
-    .then(messages => res.json({ result: true, messages }))
-    .catch(err => res.json({ result: false, error: err.message }));
+router.get('/:forumId', async (req, res) => {
+  try {
+    const messages = await Message.find({ forum_id: req.params.forumId });
+
+    res.json({ result: true, messages });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ result: false, error: err.message });
+  }
 });
+
 
 //PUT pour modifier un message
 router.put('/:messageId', async (req, res) => {

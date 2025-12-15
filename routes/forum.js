@@ -7,49 +7,62 @@ const router = express.Router();
 
 
 
-router.get('/', (req, res) => {
-  Forum.find()
-    .populate('userId', 'name email')
-    .then(posts => res.json({ result: true, posts }))
-    .catch(err => res.json({ result: false, error: err.message }));
-});
+router.get('/', async (req, res) => {
+  try {
+    const posts = await Forum.find().populate('userId', 'name email');
 
-
-// Créer un post via le token
-
-router.post('/', (req, res) => {
-  console.log("BODY POST REÇU :", req.body);
-
-  if (!checkBody(req.body, ['token', 'title', 'content'])) {
-    return res.json({ result: false, error: 'Missing or empty fields' });
+    res.json({ result: true, posts });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ result: false, error: err.message });
   }
-
-  User.findOne({ token: req.body.token })
-    .then(user => {
-      if (!user) {
-        return res.json({ result: false, error: 'Invalid token' });
-      }
-
-      const newPost = new Forum({
-        userId: user._id,
-        name: req.body.name,   
-        email: req.body.email, 
-        title: req.body.title,
-        content: req.body.content,
-        created_at: new Date(), 
-      });
-
-      return newPost.save();
-    })
-    .then(post => res.json({ result: true, post }))
-    .catch(err => res.json({ result: false, error: err.message }));
 });
+
+
+
+// Créer un post via le token (async/await au lieu de .then)
+router.post('/', async (req, res) => {
+  try {
+    console.log("BODY POST REÇU :", req.body);
+
+    if (!checkBody(req.body, ['token', 'title', 'content'])) {
+      return res.json({ result: false, error: 'Missing or empty fields' });
+    }
+
+    const user = await User.findOne({ token: req.body.token });
+
+    if (!user) {
+      return res.json({ result: false, error: 'Invalid token' });
+    }
+
+    const newPost = new Forum({
+      userId: user._id,
+      name: req.body.name,
+      email: req.body.email,
+      title: req.body.title,
+      content: req.body.content,
+      created_at: new Date(),
+    });
+
+    const post = await newPost.save();
+
+    res.json({ result: true, post });
+
+  } catch (err) {
+    res.json({ result: false, error: err.message });
+  }
+});
+
 
 // Récupérer les posts d'un utilisateur
-router.get('/user/:userId', (req, res) => {
-  Forum.find({ userId: req.params.userId })
-    .then(posts => res.json({ result: true, posts }))
-    .catch(err => res.json({ result: false, error: err.message }));
+router.get('/user/:userId', async (req, res) => {
+  try {
+    const posts = await Forum.find({ userId: req.params.userId });
+    res.status(200).json({ result: true, posts });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ result: false, error: 'Database error' });
+  }
 });
 
 // Récupérer un post via son ID

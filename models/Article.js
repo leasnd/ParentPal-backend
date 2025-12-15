@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
 
-
 const articleSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true },
   description: { type: String, required: true, maxlength: 300 },
@@ -33,4 +32,5 @@ const articleSchema = new mongoose.Schema({
   date: { type: Date, default: Date.now },
 });
 
-export default mongoose.model("articles", articleSchema);
+// Export du modèle
+module.exports = mongoose.model("articles", articleSchema);

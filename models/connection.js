@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 
-const connectionString =
-  "mongodb+srv://fhls_db_user:LaCapsule33@cluster0.nhihaoi.mongodb.net/ParentPalAI";
+const connectionString = process.env.CONNECTION_STRING;
 
 mongoose
   .connect(connectionString, { connectTimeoutMS: 2000 })

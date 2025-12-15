@@ -8,6 +8,7 @@ import User from "../models/users.js";
 
 const router = express.Router();
 
+
 /**
  * POST /favorites/toggle
  * body : { token, article }
