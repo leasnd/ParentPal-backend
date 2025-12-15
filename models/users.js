@@ -5,7 +5,7 @@ const userSchema = new mongoose.Schema({
   email: String,
   password: String,
   situation: String,
-  children: { type: mongoose.Schema.Types.ObjectId, ref: "childrens" },
+  // children: [],
    name: String,
   token: String,
 });
