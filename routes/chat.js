@@ -77,11 +77,6 @@ history.forEach(msg => {
   });
 });
 
-// formattedHistory.push({
-//   role: "user",
-//   parts: [{ text: content }]
-// });
-
 const chat = model.startChat({
   history: formattedHistory
 });
