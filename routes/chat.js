@@ -6,17 +6,24 @@ import { createRequire } from "module";
 
 
 const router = express.Router();
-
-// const randomNumber = Math.floor(Math.random()*11)
-
-// const genAI = new GoogleGenerativeAI(process.env[`GEMINI_API_KEY${randomNumber}`]);
-// const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
+  const apiKeyStats = {};
 
 router.post("/send", async (req, res) => {
+
   
 const randomNumber = Math.floor(Math.random()*10)+1;
 
-const genAI = new GoogleGenerativeAI(process.env[`GEMINI_API_KEY${randomNumber}`]);
+const keyName = `GEMINI_API_KEY${randomNumber}`;
+const apiKey = process.env[keyName];
+
+
+apiKeyStats[keyName] = (apiKeyStats[keyName] || 0) + 1;
+
+const keyrestantes = 20 - apiKeyStats[keyName]
+console.log(`[GEMINI] ${keyName} appelée ${apiKeyStats[keyName]} fois, usage restant : ${keyrestantes}`);
+
+
+const genAI = new GoogleGenerativeAI(apiKey);
 const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
   console.log('clé utiisée :', randomNumber)
   
