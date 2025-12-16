@@ -1,6 +1,7 @@
 import express from "express";
 import Topic from "../models/topic.js";
 import fetch from "node-fetch";
+import Articles from "../models/Article.js";
 
 const router = express.Router();
 
