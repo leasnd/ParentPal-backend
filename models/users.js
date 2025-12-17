@@ -19,7 +19,7 @@ const userSchema = new mongoose.Schema({
   email: String,
   password: String,
   situation: String,
-  profilePicture:String,
+  photo:String,
 
   // IMPORTANT
   children: {

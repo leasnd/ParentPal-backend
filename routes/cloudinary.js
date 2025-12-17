@@ -2,6 +2,8 @@
     import fs from 'fs';
     import express from 'express';
     import uniqid from 'uniqid';
+    import User from '../models/users.js'
+
 
     const router = express.Router();
 
@@ -13,6 +15,8 @@
     router.post('/upload', async (req, res) => {
     console.log('route appelée');
 
+    const userId = req.body.userId; 
+
     try {
         if (!req.files || !req.files.photoFromFront) {
         return res.json({ result: false, error: "Aucun fichier reçu" });
@@ -22,9 +26,20 @@
 
         // Déplacement du fichier temporaire
         await req.files.photoFromFront.mv(photoPath);
+        console.log(req.files.photoFromFront)
 
         // Upload Cloudinary
         const resultCloudinary = await cloudinary.uploader.upload(photoPath);
+        console.log("userId reçu :", req.body);
+
+
+        await User.updateOne(
+            { _id: userId },
+            { photo: resultCloudinary.secure_url }
+
+            
+);
+
 
         // Suppression fichier local
         fs.unlinkSync(photoPath);
@@ -33,6 +48,7 @@
         result: true,
         url: resultCloudinary.secure_url,
         });
+        console.log(photo)
 
     } catch (error) {
         console.log("Erreur upload :", error);
