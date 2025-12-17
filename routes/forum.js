@@ -69,8 +69,12 @@ router.get('/user/:userId', async (req, res) => {
 router.get('/:postId', async (req, res) => {
   try {
     const post = await Forum.findById(req.params.postId)
-      .populate('userId', 'email children name')
-      .populate('comments.userId', 'name email');
+      .populate('userId', 'email children name photo')
+      .populate('comments.userId', 'name email photo');
+      console.log("USER DU POST :", post.userId);
+
+
+      
 
 
     if (!post) {
