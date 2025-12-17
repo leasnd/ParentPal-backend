@@ -45,4 +45,31 @@ router.get("/internal", async (req, res) => {
   }
 });
 
+// GET /articles/:id
+// Récupérer un article par son ID
+
+router.get("/:id", async (req, res) => {
+  try {
+    const article = await Article.findById(req.params.id);
+
+    if (!article) {
+      return res.json({
+        result: false,
+        error: "Article introuvable",
+      });
+    }
+
+    res.json({
+      result: true,
+      article,
+    });
+  } catch (error) {
+    console.error("Erreur article by id :", error);
+    res.json({
+      result: false,
+      error: "ID invalide ou erreur serveur",
+    });
+  }
+});
+
 export default router;
