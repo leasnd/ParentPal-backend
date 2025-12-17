@@ -6,17 +6,24 @@ import { createRequire } from "module";
 
 
 const router = express.Router();
-
-// const randomNumber = Math.floor(Math.random()*11)
-
-// const genAI = new GoogleGenerativeAI(process.env[`GEMINI_API_KEY${randomNumber}`]);
-// const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
+  const apiKeyStats = {};
 
 router.post("/send", async (req, res) => {
+
   
 const randomNumber = Math.floor(Math.random()*10)+1;
 
-const genAI = new GoogleGenerativeAI(process.env[`GEMINI_API_KEY${randomNumber}`]);
+const keyName = `GEMINI_API_KEY${randomNumber}`;
+const apiKey = process.env[keyName];
+
+
+apiKeyStats[keyName] = (apiKeyStats[keyName] || 0) + 1;
+
+const keyrestantes = 20 - apiKeyStats[keyName]
+console.log(`[GEMINI] ${keyName} appelée ${apiKeyStats[keyName]} fois, usage restant : ${keyrestantes}`);
+
+
+const genAI = new GoogleGenerativeAI(apiKey);
 const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
   console.log('clé utiisée :', randomNumber)
   
@@ -69,11 +76,6 @@ history.forEach(msg => {
     parts: [{ text: msg.content }]
   });
 });
-
-// formattedHistory.push({
-//   role: "user",
-//   parts: [{ text: content }]
-// });
 
 const chat = model.startChat({
   history: formattedHistory
@@ -185,6 +187,23 @@ router.delete('/:userId/:conversationId', async (req, res) => {
     res.json({ result: true, deleted: deleted.deletedCount });
   } catch (err) {
     res.json({ result: false, error: err.message });
+  }
+});
+
+// renommer une conv
+router.put("/rename", async (req, res) => {
+  try {
+    const { conversationId, newName } = req.body;
+
+    await Message.updateMany(
+      { conversationId },
+      { conversationId: newName }
+    );
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Erreur rename:", err);
+    res.status(500).json({ error: "Erreur serveur" });
   }
 });
 export default router;

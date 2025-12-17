@@ -38,7 +38,8 @@ router.post('/signup', async (req, res) => {
       email: req.body.email,
       password: hash,
       situation: req.body.situation || null,
-      children: [],
+      photo: req.body.photo || null,
+      // children: [],
       token,
     });
 
@@ -77,6 +78,7 @@ router.post('/signin', async (req, res) => {
       _id: user._id,
       name: user.name,
       email: user.email,
+      photo:user.photo,
       children: user.children,
     });
 
