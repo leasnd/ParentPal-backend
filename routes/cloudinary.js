@@ -1,5 +1,4 @@
     import { v2 as cloudinary } from 'cloudinary';
-    import fs from 'fs';
     import express from 'express';
     import uniqid from 'uniqid';
     import User from '../models/users.js'
@@ -7,57 +6,47 @@
 
     const router = express.Router();
 
-    router.get('/upload', (req, res) => {
-    console.log('test1');
-    res.json({ result: true });
-    });
-
-    router.post('/upload', async (req, res) => {
-    console.log('route appelée');
-
-    const userId = req.body.userId; 
-
-    try {
-        if (!req.files || !req.files.photoFromFront) {
-        return res.json({ result: false, error: "Aucun fichier reçu" });
-        }
-
-        const photoPath = `./tmp/${uniqid()}.jpg`;
-
-        // Déplacement du fichier temporaire
-        await req.files.photoFromFront.mv(photoPath);
-        console.log(req.files.photoFromFront)
-
-        // Upload Cloudinary
-        const resultCloudinary = await cloudinary.uploader.upload(photoPath);
-        console.log("userId reçu :", req.body);
-
-
-        await User.updateOne(
-            { _id: userId },
-            { photo: resultCloudinary.secure_url }
-
-            
-);
-
-
-        // Suppression fichier local
-        fs.unlinkSync(photoPath);
-
-        return res.json({
-        result: true,
-        url: resultCloudinary.secure_url,
-        });
-        console.log(photo)
-
-    } catch (error) {
-        console.log("Erreur upload :", error);
-
-        return res.json({
-        result: false,
-        error: error.message,
-        });
+router.post('/upload', async (req, res) => {
+  try {
+    if (!req.files || !req.files.photoFromFront) {
+      return res.json({ result: false, error: "Aucun fichier reçu" });
     }
+
+    const file = req.files.photoFromFront;  
+    const uniqueName = uniqid();
+
+    // Cloudinary upload via stream
+    const uploadResult = await new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+        {
+          folder: "parentpal",
+          public_id: uniqueName,
+          resource_type: "image",
+        },
+        (error, result) => {
+          if (error) reject(error);
+          else resolve(result);
+        }
+      );
+
+      // file.data = Buffer fourni par express-fileupload
+      stream.end(file.data);
     });
+
+    // Mise à jour utilisateur
+    await User.updateOne(
+      { _id: req.body.userId },
+      { photo: uploadResult.secure_url }
+    );
+
+    res.json({
+      result: true,
+      url: uploadResult.secure_url,
+    });
+  } catch (error) {
+    console.log("Erreur upload :", error);
+    res.json({ result: false, error: error.message });
+  }
+});
 
     export default router;

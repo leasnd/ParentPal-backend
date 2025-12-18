@@ -164,7 +164,7 @@ router.post("/:postId/comment", async (req, res) => {
     return res.json({ result: false, error: "Post not found" });
   }
   const newComment = {
-  
+    _id: new mongoose.Types.ObjectId(),
     userId,
     content,
     created_at: new Date(),
