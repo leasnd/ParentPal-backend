@@ -27,6 +27,7 @@ import chatRouter from "./routes/chat.js";
 import forumRouter from "./routes/forum.js";
 import favoritesRouter from "./routes/favorites.js";
 import CloudinaryRouter from "./routes/cloudinary.js";
+import ChildPhotoRouter from "./routes/childPhoto.js";
 
 
 // import messagesRouter from "./routes/messages.js";
@@ -48,6 +49,7 @@ app.use("/favorites", favoritesRouter);
 app.use('/chat', chatRouter);
 app.use('/forum', forumRouter);
 app.use('/', CloudinaryRouter)
+app.use('/', ChildPhotoRouter)
 // app.use('/messages', messagesRouter);
 app.use('/ai', aiRouter);
 

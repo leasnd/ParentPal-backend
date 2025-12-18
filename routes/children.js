@@ -36,8 +36,7 @@ router.post('/', async (req, res) => {
         birthday: new Date(req.body.birthday),
         size: req.body.size || null, //"|| null" nous fait une sécurité au cas où le user ne remplit pas ces champs 
         weight: req.body.weight || null,// et qu'on reçoit un undefined en retrour
-        photo_url: req.body.photo_url || [],
-        video_url: req.body.video_url || [],
+        photo: req.body.photo || null,
         note: req.body.note || null,
       });
   
@@ -135,8 +134,7 @@ router.put('/:childId', async (req, res) => {
     if (req.body.birthday) update.birthday = new Date(req.body.birthday);
     if (req.body.size !== undefined) update.size = req.body.size;//le "undefined" c'est au cas où un user mettrait 0 ou rien
     if (req.body.weight !== undefined) update.weight = req.body.weight;//le "undefined" c'est au cas où un user mettrait 0 ou rien
-    if (req.body.photo_url) update.photo_url = req.body.photo_url;
-    if (req.body.video_url) update.video_url = req.body.video_url;
+    if (req.body.photo) update.photo = req.body.photo;
     if (req.body.note) update.note = req.body.note;
 
     if (Object.keys(update).length === 0) {
