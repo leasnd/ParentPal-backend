@@ -1,4 +1,5 @@
 import express from "express";
+import connectDB from "../models/connection.js";
 import User from "../models/users.js";
 import { checkBody } from "../modules/checkBody.js";
 import uid2 from "uid2";
@@ -10,17 +11,21 @@ const router = express.Router();
 //Route GET basique, pour récupérer tous les users
 router.get('/', async (req, res) => {
   try {
+    await connectDB();
+
     const users = await User.find();
     res.json({ users });
   } catch (error) {
-    console.error(error);
     res.status(500).json({ result: false, error: error.message });
   }
 });
 
 
+
 router.post('/signup', async (req, res) => {
   try {
+    await connectDB();
+
     if (!checkBody(req.body, ['email', 'password'])) {
       return res.json({ result: false, error: 'Missing or empty fields' });
     }
@@ -62,11 +67,14 @@ router.post('/signup', async (req, res) => {
 //Route Signin fonctionnelle (async/await au lieu de .then)
 router.post('/signin', async (req, res) => {
   try {
+    await connectDB();
+
     if (!checkBody(req.body, ['email', 'password'])) {
       return res.json({ result: false, error: 'Missing or empty fields' });
     }
 
     const user = await User.findOne({ email: req.body.email });
+
 
     if (!user || !bcrypt.compareSync(req.body.password, user.password)) {
       return res.json({ result: false, error: 'User not found or wrong password' });
@@ -91,6 +99,8 @@ router.post('/signin', async (req, res) => {
 // Route GET pour récupérer le profil utilisateur (via token)
 router.get('/me', async (req, res) => {
   try {
+    await connectDB();
+
     const token = req.headers.authorization?.replace("Bearer ", "");
     if (!token) {
       return res.status(401).json({ result: false, error: 'Missing token' });
@@ -111,7 +121,10 @@ router.get('/me', async (req, res) => {
 //Route PUT pour mettre à jour le profil utilisateur
 router.put('/me', async (req, res) => {
   try {
+    await connectDB();
+
     const token = req.headers.authorization?.replace("Bearer ", "");
+
     if (!token) return res.json({ result: false, error: 'Missing token' });
 
     const updateFields = {};
@@ -143,6 +156,7 @@ router.delete('/me', async (req, res) => {
   }
 
   try {
+     await connectDB();
     const deletedUser = await User.findOneAndDelete({ token: req.body.token });
 
     if (!deletedUser) {
