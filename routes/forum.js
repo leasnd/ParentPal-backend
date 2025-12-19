@@ -2,6 +2,7 @@ import express from "express";
 import Forum from "../models/forum.js";
 import User from "../models/users.js";
 import { checkBody } from "../modules/checkBody.js";
+import mongoose from "mongoose";
 
 const router = express.Router();
 

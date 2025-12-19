@@ -1,6 +1,7 @@
 import express from "express";
 import Message from "../models/message.js";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import users from "../models/users.js";
 
 import { createRequire } from "module";
 
@@ -28,11 +29,15 @@ const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
   console.log('clé utiisée :', randomNumber)
   
   try {
-    const { userId, content, hasChild, conversationId } = req.body;
+    const { userId, content,name, hasChild, conversationId } = req.body;
 
+    
+    const user = await users.findById(userId).select("name");
+    console.log('le user :',user.name)
     const userMessage = await Message.create({
       userId,
       content,
+      name : user.name,
       hasChild,
       conversationId,
       isAI: false,
@@ -62,6 +67,7 @@ Règles :
 1. Tu es bienveillant, courtois et poli.
 2. Tu ne parles QUE de parentalité, grossesse, éducation ou enfance.
 3. Si la question sort de ce cadre, tu réponds poliment que tu ne peux pas traiter ce sujet.
+4. Le prénom de l'utilisateur est ${user.name}
 
 Fin des instructions.
       `
